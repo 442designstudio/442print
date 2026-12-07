@@ -1,0 +1,4 @@
+# Netlify 배포 설정. Next.js 는 Netlify 가 자동으로 인식합니다.
+# 검색 노출 차단(noindex)은 next.config.mjs 와 app/layout.js 에서 처리합니다(ALLOW_INDEXING=true 를 넣으면 풀림).
+[build.environment]
+  NODE_VERSION = "20"

@@ -1,0 +1,114 @@
+# 변경 기록
+## v0.9.11
+- 통신판매업 신고번호(제 2022-서울동대문-1034 호)를 lib/site.js 의 mailOrderNo 에 입력: 푸터와 이용약관(회사 정보)에 자동 표시됨. 사용 설명서 3번 문구 정정
+## v0.9.10
+- 사용 설명서(docs/USER_GUIDE.md)에 11번 "운영 사이트에 반영하기(배포)" 추가: 폴더 저장만으로는 배포되지 않고 Netlify CLI 명령을 직접 실행해야 한다는 설명, prod 폴더 덮어쓰기 순서, .netlify 폴더 보존, 폴더를 옮겼을 때 link, 환경 변수 변경 후 재배포, 되돌리기. 0번·9번·10번의 오래된 안내(Vercel·터널 중심) 정정. 코드·DB 변경 없음
+## v0.9.9
+- 검색 노출 차단을 Netlify 설정(netlify.toml)이 아니라 Next.js 쪽(next.config.mjs 응답 헤더 + app/layout.js robots 메타)으로 옮김: 운영 사이트 응답에서 X-Robots-Tag 가 확인되지 않아서(curl). 환경 변수 ALLOW_INDEXING=true 를 넣고 다시 배포하면 해제
+- netlify.toml 은 Node 버전만 남김
+## v0.9.8
+- Netlify 배포 준비: netlify.toml(Node 20, 공개 전까지 검색 노출 막는 noindex 헤더), docs/DEPLOY_NETLIFY.md(순서·환경 변수·카페24 CNAME 안내). .env.example 문구의 Vercel → Netlify. 코드 변경 없음
+## v0.9.7
+- 견적 화면에서 "디자인도 맡기고 싶어요"를 고르면 합계 이름이 "합계 (인쇄 비용)"으로 바뀌고, 합계 아래에 "디자인 비용은 포함되어 있지 않으며 별도, 시작 전에 안내" 안내 상자와 디자인 비용 안내 링크를 표시(금액 계산은 그대로, 사용자 결정 A안)
+## v0.9.6
+- 화면에 보이던 "임시" 문구 정리: 관리자 상품 화면의 "지금 가격은 모두 임시값입니다" 삭제, 견적 화면 안내문(임시 단가·다음 단계 문구)을 "안내 금액 / 파일은 담당자가 전달 방법 안내"로, 디자인 페이지 "임시 금액"을 "기본 안내 금액"으로 바꾸고 확정되지 않은 할인 이벤트 문장과 "(운영 방침에 따라 수정)" 삭제
+- 코드 안 주석(lib/products.js, lib/site.js)의 "임시"는 화면에 나오지 않아 그대로 둠. 실제 가격표는 아직 없음
+## v0.9.5
+- 관리자 화면(AdminGate)이 "확인 중입니다…"에서 멈추던 경우 대비: 로그인 정보 읽기 실패 시 로그인 화면으로, 10초 넘게 응답이 없으면 안내와 [다시 시도]·[저장된 로그인 정보 지우고 다시 시작] 버튼 표시. 원인(다른 탭의 잠금·저장된 로그인 정보·서버 재시작 등)은 사용자 PC 콘솔 확인 대기
+## v0.9.4
+- 통신판매업 신고번호가 비어 있으면 푸터·이용약관에서 해당 항목을 아예 표시하지 않음("(입력 예정)" 문구 제거)
+- 배포 전 점검표 추가(MASTER_PROMPT 6번-H). v0.9.3 ZIP 에서 빠졌던 .env.example 복원(비밀 값 없음)
+## v0.9.3
+- `npm run share` 추가(scripts/share.mjs): 사이트를 켜고 cloudflared 임시 https 주소를 만들어 화면에 보여 줌. 새 패키지 설치 없음(npx 로 cloudflared 를 내려받음). 코드·DB 변경 없음
+## v0.9.2
+- 이용약관(/terms/), 환불·취소 규정(/refund/), 개인정보처리방침(/privacy/) 페이지 추가(초안, 법률 검토 전). 문구는 lib/legal.js 한 곳에서 고침
+- 환불 기준: 제작 시작 전 전액 환불 / 시작 후 환불 불가. 인쇄물 불량·오배송은 수령 후 3일 이내 접수(법령상 권리는 제한하지 않는다고 명시)
+- 개인정보처리방침: 수집 항목·목적·보유 기간, 처리 위탁(토스페이먼츠·Supabase·Resend·카카오), 국외 이전(Resend 미국 등), 법정 보관 기간, 권리 행사, 보호책임자(대표자·hi@442ds.com), 구제기관
+- 푸터와 전체 메뉴에 약관 3종 링크. 푸터 통신판매업 번호가 비어 있으면 "(입력 예정)"으로 표시
+- 견적 요청·맞춤 주문의 개인정보 동의 칸 안내 문구 확대(수집 항목·목적·보유·해외 발송) + [전문 보기] 링크
+- 계약금 결제 화면: 환불 규정 요약·링크 표시, 동의 체크를 해야 결제 버튼이 켜짐
+- 새 파일: lib/legal.js, components/LegalDoc.js, app/terms|refund|privacy/page.js. DB 변경 없음
+- 문법 검사(esbuild)만 통과, 화면 실행은 사용자 PC 시험 필요
+## v0.9.1
+- 관리자 메뉴 순서를 사장님 지정대로 변경: 상품·가격 관리 → 결제 내역 → 견적 요청 → 견적서 만들기 → 관리자 관리 → 알림
+- 홈 화면에 추가(앱처럼 쓰기) 안내: 화면 아래에 작은 카드로 안내. 기기에 따라 안드로이드는 [설치] 버튼, 아이폰은 "공유 → 홈 화면에 추가" 글, 카카오톡·인스타 등 앱 안 브라우저는 "기본 브라우저로 열기" 안내(카카오톡은 [브라우저로 열기] 버튼), 컴퓨터는 안 띄움
+- 관리자 화면(/admin)은 하루에 한 번(닫거나 20초 뒤 접히면 그날은 끝), 고객 화면은 3번째 방문부터 소극적으로(닫으면 30일 쉼, 두 번 닫으면 더 안 띄움, 견적 입력·맞춤 주문·결제 화면에서는 안 띄움). 방문 횟수·닫은 기록은 그 기기 안에만 저장
+- 고객용·관리자용 앱 설정 파일을 따로 만듦: 고객 앱은 "/" 에서, 관리자 앱은 "/admin/" 에서 시작하고 아이콘 색이 다름(고객 검정, 관리자 남색). public/manifest.webmanifest, public/admin.webmanifest, public/icons/*, 아이폰용 아이콘·앱 이름 설정(app/layout.js, app/admin/layout.js)
+- 최소 서비스 워커 public/sw.js 추가(안드로이드 설치 버튼 조건). 화면·데이터를 저장하지 않고, 인터넷이 끊겼을 때 안내 문구만 보여 줌
+- 고객용 설명 페이지 /install/ (기기별 홈 화면 추가 방법), 푸터·전체 메뉴에 링크. 관리자 알림 화면에 "관리자 화면을 앱처럼 쓰기" 칸
+- 관리자 링크(상단 ADMIN, 전체 메뉴)는 화면 이동 방식에서 일반 링크로 바꿈(관리자 앱 설치 신호를 정확히 받기 위함)
+- 새 파일: components/InstallPrompt.js, lib/install.js, app/install/page.js, public/sw.js 외. DB 변경 없음
+- 제작 환경에서 실제 폰으로 설치해 보지 못함(기기 판별·표시 시점 규칙은 모의 시험, 모든 화면 파일은 문법 검사만 통과) → 사용자 폰 시험 필요
+## v0.9.0
+- 관리자 알림 추가: 새 견적 요청 / 계약금 결제 완료 / 결제 실패·확인 필요 / 새 관리자 등록 신청이 생기면 이메일(Resend)과 카카오톡 "나에게 보내기"로 알림. 두 채널 모두 선택 사항(설정 없으면 기록만 남김)
+- 같은 일에는 한 번만 알림(알림 내역 표의 event_key 중복 방지). 실패하면 기록되고 [밀린 알림 확인·다시 보내기]로 재시도(최근 3일, 최대 5번)
+- 관리자 화면 /admin/notifications/ (연결 상태, 카카오톡 연결 버튼, 테스트 알림, 최근 50건 내역). 관리자 메뉴에 "알림" 추가
+- 서버: app/api/notify/route.js, app/api/kakao/callback/route.js, lib/notify.js. 접수(lib/requests.js)·관리자 신청(AdminGate)·결제 승인(app/api/pay-confirm)이 알림을 호출
+- DB: 표 notification_log, kakao_tokens, kakao_oauth_states (supabase/migrations/20261204000000_notifications.sql — 개발용 적용·권한 확인 완료, 운영용 미적용)
+- 새 환경 변수: RESEND_API_KEY, NOTIFY_EMAIL_TO, NOTIFY_EMAIL_FROM, KAKAO_REST_API_KEY, KAKAO_CLIENT_SECRET, NEXT_PUBLIC_SITE_URL (.env.example 참고)
+- 제작 환경에서 npm install·빌드가 불가해 서버 알림 로직은 모의 시험(가짜 DB·가짜 외부 서버)으로만 확인했고, 화면과 실제 메일·카카오 발송은 사용자 PC 시험 필요
+## v0.8.0
+- 관리자 메뉴 순서를 일하는 흐름대로 통일: 상품·가격 관리 → 견적 요청 → 견적서 만들기 → 결제 내역 → 관리자 관리 (lib/adminMenu.js 한 곳에서 관리, 상단 메뉴와 관리자 홈 카드가 같이 따름)
+- 관리자 로그인 화면에 [관리자 등록] 추가: 가입 후 로그인하면 자동으로 "승인 대기"가 되고, 기존 관리자가 새 화면 /admin/admins/ 에서 승인·거절·해제. 승인 전에는 아무 데이터도 볼 수 없음
+- 계약금 결제 연결(토스페이먼츠, 테스트 키 단계): 견적서 저장 후 [계약금 결제 링크 만들기] → 손님이 /pay/토큰/ 에서 카드·계좌이체 결제 → 서버(/api/pay-confirm)가 DB 금액과 대조해 승인·기록. 결제 내역 화면 /admin/payments/ 추가
+- DB: 표 admin_requests, quote_payments, 함수 6개(request_admin_access, decide_admin_request, list_admins, remove_admin, create_deposit_payment, cancel_payment_link). supabase/migrations/20261203000000_admin_requests_deposit_payments.sql (개발용 DB 적용·권한 시험 완료, 운영용 미적용)
+- 새 환경 변수: NEXT_PUBLIC_TOSS_CLIENT_KEY, TOSS_SECRET_KEY, SUPABASE_SERVICE_ROLE_KEY (.env.example 참고, 뒤 두 개는 비밀 키)
+
+## v0.7.0
+- 견적 요청 접수: 5개 상품 견적 화면의 주문하기 버튼 아래 "대량 주문·견적 문의" 양식(계약금 30% 희망 표시), 맞춤 주문 양식도 DB 에 접수 저장 (표 quote_requests, 개발용 DB 적용 완료)
+- 관리자: 견적 요청 화면(/admin/requests/), 요청 → 견적서 자동 채움(/admin/quote/?request=번호), 견적서 ↔ 요청 연결·상태 자동 갱신, 견적서에 계약금·잔금 표시(기본 30%)
+- 상단 메뉴(ADMIN)·모바일 메뉴·푸터에 관리자 링크
+- 파일: components/QuoteRequest.js, components/admin/RequestsAdmin.js, lib/requests.js, supabase/migrations/20261202010000_quote_requests.sql 외
+
+## v0.6.1
+- 푸터(맨 아래 회사 정보 줄)에 "관리자" 링크 추가 (/admin/ 으로 이동, 로그인해야 사용 가능)
+
+## v0.6.0
+- 관리자 페이지 추가: /admin/ (로그인), /admin/products/ (상품·가격 관리), /admin/quote/ (견적서 자동 채움·저장·불러오기)
+- Supabase 연동: 표 products·admin_users·quotes, 권한·RLS(supabase/migrations, seed_products.sql), lib/supabase.js, lib/catalog.js, lib/quote.js
+- 손님 화면(첫 화면·품목 화면·메뉴)이 DB 의 상품을 30초 간격으로 가져옴(실패·빈 DB 면 lib/products.js 기본 목록)
+- next.config.mjs 에서 정적 내보내기 제거, package.json 에 @supabase/supabase-js 2.78.0 추가, .env.example 추가
+- 견적서 줄이 사이트 견적과 같은 공급가액으로 자동 채워짐(초기비용은 별도 줄)
+
+## v0.5.6
+- (코드 변경 없음) 마스터 프롬프트에 공개 방식(Netlify 미사용, cloudflared 터널)·도메인/메일 계획·계정 준비·결제 절차·로그인 방침 정리, 다음 할 일 갱신. README·USER_GUIDE 의 공개 안내를 터널 방식으로 정정
+
+## v0.5.5
+- 운영자용 사용 설명서 docs/USER_GUIDE.md 추가, README 에 안내 연결
+
+## v0.5.4
+- 전화번호 010-7557-3017 추가(lib/site.js phone2, 푸터, 서랍 메뉴, 관리자 견적서 기본값)
+
+## v0.5.3
+- 사진 8장 반영: 품목 6장(첫 화면 타일 + 각 품목·맞춤 주문 화면 상단 배너), 첫 화면 큰 배너(hero), 디자인 의뢰 화면 상단(design)
+- lib/works.js 추가, 스타일 .banner 추가
+
+## v0.5.2
+- next.config.mjs 추가(정적 내보내기), README 에 공개 방법, .gitignore 에 out
+
+## v0.5.1
+- 대표자명·사업자등록번호 반영(lib/site.js), 통신판매업 신고번호는 미입력 상태 표시
+
+## v0.5
+- 로고 적용(public/logo.png, 파비콘 app/icon.png), 푸터·서랍 메뉴에 회사 연락처, 관리자 견적서 기본 상호·연락처 반영
+
+## v0.4
+- 모바일 우측 상단 줄 세 개 메뉴(서랍) + 하단 고정 메뉴 추가 (components/SiteChrome.js)
+
+## v0.3.2
+- 임시 그림(.svg) 제거, 사진 없을 때는 어두운 기본 타일, 사진은 jpg/jpeg/png/webp 모두 인식
+
+## v0.3.1
+- 견적 화면에서 품목 간 이동 버튼 추가, 첫 화면 "품목 보기" 버튼, 임시 그림 6장(public/works/*.svg), 실제 .jpg 우선 표시
+
+## v0.3
+- 회사 사이트 스타일(검정 배경, 파랑 그라데이션 제목, 이미지 타일)로 전체 디자인 변경, 임시 이름 442 PRINT, lib/site.js 추가
+
+## v0.2
+- 모바일 잘림 방어 수정, 전체 디자인 개편(Pretendard, 카드/칩 스타일)
+- 품목 견적에 보유 파일 선택 / 디자인 의뢰 선택 추가, /design 디자인 비용 안내, /custom 맞춤 주문, /admin/quote 관리자 견적서 자동 완성
+## v0.1.1
+- 보안 패치: Next.js 14.2.15 → ^14.2.35 (package.json)
+
+## v0.1 (처음 만듦)
+- 프로젝트 전체 생성. 5개 품목(명함·전단·스티커·책자·패키지) 견적 화면 구현. 가격은 모두 임시값.
