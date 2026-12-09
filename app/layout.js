@@ -30,7 +30,7 @@ export default async function RootLayout({ children }) {
         <InstallPrompt />
         <footer className="foot"><div className="foot-in">
           <div><b>{SITE.studio}</b> ({SITE.studioKo})<br />{SITE.addr}</div>
-          <div>이메일 <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />전화 <a href={`tel:${SITE.phone.replace(/-/g, '')}`}>{SITE.phone}</a> · <a href={`tel:${SITE.phone2.replace(/-/g, '')}`}>{SITE.phone2}</a> · 팩스 {SITE.fax}<br />Instagram <a href={`https://www.instagram.com/${SITE.insta}/`} target="_blank" rel="noopener noreferrer">@{SITE.insta}</a></div>
+          <div>이메일 <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />전화 <a href={`tel:${SITE.phone.replace(/-/g, '')}`}>{SITE.phone}</a> · <a href={`tel:${SITE.phone2.replace(/-/g, '')}`}>{SITE.phone2}</a> (<a href={`sms:${SITE.phone.replace(/-/g, '')}`}>문자</a> · <a href={`sms:${SITE.phone2.replace(/-/g, '')}`}>문자</a>) · 팩스 {SITE.fax}<br />Instagram <a href={`https://www.instagram.com/${SITE.insta}/`} target="_blank" rel="noopener noreferrer">@{SITE.insta}</a></div>
           <div className="legal">대표자 {SITE.ceo} · 사업자등록번호 {SITE.bizNo}{SITE.mailOrderNo ? ` · 통신판매업 신고번호 ${SITE.mailOrderNo}` : ''}</div>
           <div className="legal"><a href="/terms/">이용약관</a> · <a href="/refund/">환불·취소 규정</a> · <a href="/privacy/"><b>개인정보처리방침</b></a> · <a href="/install/">홈 화면에 추가하는 법</a> · <a href="/admin/">관리자</a></div>
         </div></footer>

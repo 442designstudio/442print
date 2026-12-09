@@ -23,6 +23,7 @@ export function RequestSummary({ r }) {
           <b>{r.product_name}</b> {r.qty?.toLocaleString('ko-KR')}
           {labels.length > 0 && <div>{labels.map((l) => `${l.group}: ${l.label}`).join(' / ')}</div>}
           {snap && <div className="note">손님 화면 견적 당시: 공급가 {won(snap.supply)} · 합계 {won(snap.total)} (부가세 포함)</div>}
+          {d.size && <div>크기: {d.size}</div>}
           {d.design && <div className="note">디자인: {d.design}{d.fileName ? ` · 파일명 ${d.fileName}` : ''}</div>}
         </div>
       ) : (

@@ -140,3 +140,28 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 8px;
 .legal-doc{padding-bottom:20px}.legal-doc h2{font-size:16px;margin:28px 0 8px}.legal-doc p{margin:8px 0;font-size:14px}.legal-doc ul{margin:8px 0;padding-left:20px;font-size:14px}.legal-doc li{margin:4px 0}
 .legal-tbl{overflow-x:auto;margin:10px 0}.legal-tbl table{min-width:520px;font-size:13px}.legal-tbl th,.legal-tbl td{vertical-align:top}
 .pay-terms{margin:14px 0}.pay-terms ul{margin:6px 0 0;padding-left:18px}.pay-terms a{text-decoration:underline;text-underline-offset:3px}
+/* 상자 크기 입력 + 전개도 그림 */
+.bsz-row{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
+.bsz-tag{flex:none;width:84px;padding:9px 0;text-align:center;font-size:13px;font-weight:700;color:#000;border-radius:2px}
+.bsz-ctl{flex:1}.bsz-ctl input[type=range]{padding:0;border:0;background:transparent;margin-top:6px}
+.bsz-hint{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
+.bsz-fig{border:1px solid var(--line);background:#0b0c0f;padding:12px;margin:10px 0}
+.bsz-fig svg{display:block;width:100%;height:auto}
+.bsz-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:600;margin-top:8px}
+.bsz-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+
+/* 전화·문자 연결(v0.9.15) */
+.cpanel{margin-top:30px;padding-top:6px;border-top:1px solid var(--line)}
+.cpanel h2{margin:22px 0 8px}
+.cp-row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.cp-row span{flex:1;font-size:16px;font-weight:600;letter-spacing:.02em}
+.cp-row .btn{flex:none;min-width:74px;padding:11px 14px}
+.cbar,.cbar-gap{display:none}
+@media(max-width:639px){
+  .cbar-gap{display:block;height:48px}
+  .cbar{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:6;display:flex;align-items:stretch;background:rgba(14,14,14,.97);border-top:1px solid #333}
+  .cbar-sum{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 12px;line-height:1.25}
+  .cbar-sum small{font-size:10px;color:var(--mut)}.cbar-sum b{font-size:16px;color:var(--blue);font-weight:600}
+  .cbar a{flex:none;display:flex;align-items:center;justify-content:center;min-width:56px;padding:0 12px;font-size:13px;font-weight:600;border-left:1px solid #262626}
+  .cbar a.on{background:var(--blue);color:#000}
+}

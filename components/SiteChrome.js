@@ -49,6 +49,8 @@ export default function SiteChrome({ products = [] }) {
         <a href="https://442ds.com" target="_blank" rel="noopener noreferrer">442 Design Studio 소개</a>
         <a href={`tel:${SITE.phone.replace(/-/g, '')}`}>전화 문의 {SITE.phone}</a>
         <a href={`tel:${SITE.phone2.replace(/-/g, '')}`}>전화 문의 {SITE.phone2}</a>
+        <a href={`sms:${SITE.phone.replace(/-/g, '')}`}>문자 문의 {SITE.phone}</a>
+        <a href={`sms:${SITE.phone2.replace(/-/g, '')}`}>문자 문의 {SITE.phone2}</a>
         <a href={`mailto:${SITE.email}`}>이메일 {SITE.email}</a>
         <a href={`https://www.instagram.com/${SITE.insta}/`} target="_blank" rel="noopener noreferrer">인스타그램 @{SITE.insta}</a>
       </aside>

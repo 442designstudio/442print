@@ -1,4 +1,9 @@
 # 변경 기록
+## v0.9.15
+- **전화·문자 연결** 추가(참고 사이트 pndfactory.co.kr 방식). ① 상품 견적 화면: 합계 아래 **[전화] [문자] 버튼 칸**(번호별, lib/site.js 의 phone·phone2) — 문자 버튼을 누르면 문자 앱이 열리고 **선택한 사양(상품·옵션·수량·상자 치수·디자인 여부·안내 합계)이 본문에 미리 채워짐**. ② 폰(폭 640px 미만) **하단 고정 바**: 합계 · 전화 · 문자 · 견적(견적 요청 양식으로 이동), 하단 메뉴 바로 위. ③ 맞춤 주문 화면 위쪽에 전화·문자 칸(본문은 문의 머리말만). ④ 푸터·전체 메뉴에 문자 링크. 새 파일 lib/contact.js, components/ContactPanel.js, components/ContactBar.js. DB 변경 없음
+- 문자 본문 채우기는 기기별 방식이 달라(아이폰 `sms:번호&body=`, 안드로이드 `sms:번호?body=`) 기기를 구분해 만듦. **실제 폰 시험 필요**
+## v0.9.14
+- 패키지 견적 화면에 **상자 크기 입력 + 전개도 그림** 추가: 장·폭·고·마개·날개(mm)를 입력(숫자칸+슬라이더)하면 단상자 전개도가 바로 바뀌고 펼친 크기(기본값 285×240mm)를 표시. 새 파일 lib/boxDiagram.js(그림 계산·SVG 생성), components/BoxSizeFields.js, 스타일은 app/globals.css 끝에 추가. 입력값은 견적 요청의 detail(size, dims)에 저장돼 DB 변경 없음. 관리자 요청 화면·견적서 사양 칸·접수 알림에 크기 표시. 가격은 아직 크기 입력의 영향을 받지 않음(기존 소·중·대 옵션 유지). 다른 상품은 변화 없음
 ## v0.9.13
 - 호스팅 이전 준비(Netlify 무료 뱃지 → Firebase App Hosting): apphosting.yaml 추가(서버 상한 maxInstances 3, 공개용 환경 변수 3개), docs/DEPLOY_FIREBASE.md 추가, docs/USER_GUIDE.md 11번에 새 방식 11-F 추가(기존 Netlify 방식은 이전 완료 전까지 유지), lib/legal.js 호스팅 업체 표기를 Google LLC(미국)로 입력, .gitignore 에 .netlify 추가, README 문구 정리. netlify.toml 은 이전 완료 전까지 그대로 둠. 빌드·배포는 이 환경에서 검증하지 못함
 ## v0.9.12

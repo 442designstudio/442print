@@ -99,7 +99,7 @@ export default function QuoteAdmin({ sb }) {
         if (p) {
           const okSel = Object.fromEntries(p.groups.map((g) => [g.key, g.choices.find((c) => c.v === sel[g.key]) ? sel[g.key] : g.choices[0].v]));
           const q = p.qtys.find((x) => x.v === data.qty) ? data.qty : data.qty || p.qtys[0].v;
-          setRows(rowsFromProduct(p, okSel, q));
+          setRows(rowsFromProduct(p, okSel, q).map((row, i) => (i === 0 && data.detail?.size ? { ...row, spec: [row.spec, data.detail.size].filter(Boolean).join(' / ') } : row)));
           note = '현재 등록된 가격으로 채웠습니다. 협의한 가격이 있으면 아래 표에서 수량·단가를 고치세요.';
         } else {
           setRows([{ name: data.product_name || '', spec: (data.selections?.labels || []).map((l) => l.label).join(', '), qty: data.qty || 1, price: 0 }]);
