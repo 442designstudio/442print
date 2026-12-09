@@ -3,8 +3,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { calcPrice, won } from '@/lib/products';
 import QuoteRequest from '@/components/QuoteRequest';
-import BoxSizeFields from '@/components/BoxSizeFields';
-import { DIM_DEFAULT, cleanDims } from '@/lib/boxDiagram';
+import SizePanel from '@/components/SizePanel';
+import { getSizeSpec, resolveSize } from '@/lib/sizeSpec';
 import ContactPanel from '@/components/ContactPanel';
 import ContactBar from '@/components/ContactBar';
 import { specText } from '@/lib/contact';
@@ -15,11 +15,11 @@ export default function Estimator({ product }) {
   const [mode, setMode] = useState('own');
   const [file, setFile] = useState(null);
   const [err, setErr] = useState('');
-  // 패키지만 상자 크기(mm)를 직접 입력합니다. 입력창에는 글자 그대로 두고, 범위를 맞춘 숫자는 cleanDims 로 얻습니다.
-  const isBox = product.slug === 'package';
-  const [dimRaw, setDimRaw] = useState(Object.fromEntries(Object.entries(DIM_DEFAULT).map(([k, v]) => [k, String(v)])));
-  const dm = cleanDims(dimRaw);
-  const sizeText = isBox ? `장 ${dm.L} × 폭 ${dm.W} × 고 ${dm.H}mm (마개 ${dm.T}, 날개 ${dm.F})` : '';
+  // 크기 칸(소·중·대 등 기본값 + 직접 입력). 크기 옵션을 바꾸면 직접 입력한 값은 지워지고 새 기본값이 채워집니다.
+  const spec = getSizeSpec(product.slug);
+  const [over, setOver] = useState({});
+  const rs = spec ? resolveSize(spec, sel, over) : null;
+  const sizeText = rs ? rs.text : '';
   const r = calcPrice(product, sel, qty);
   const smsBody = specText(product, sel, qty, r, { design: mode === 'own' ? '보유 파일로 주문' : '디자인 의뢰 희망', size: sizeText });
 
@@ -38,12 +38,12 @@ export default function Estimator({ product }) {
           <legend>{g.label}</legend>
           <div className="chips">
             {g.choices.map((c) => (
-              <button key={c.v} type="button" className={sel[g.key] === c.v ? 'chip on' : 'chip'} onClick={() => setSel({ ...sel, [g.key]: c.v })}>{c.label}</button>
+              <button key={c.v} type="button" className={sel[g.key] === c.v ? 'chip on' : 'chip'} onClick={() => { setSel({ ...sel, [g.key]: c.v }); if (g.key === 'size') setOver({}); }}>{c.label}</button>
             ))}
           </div>
         </fieldset>
       ))}
-      {isBox && <BoxSizeFields value={dimRaw} onChange={setDimRaw} />}
+      {spec && <SizePanel spec={spec} sel={sel} rs={rs} over={over} setOver={setOver} />}
       <fieldset>
         <legend>수량 ({product.unit})</legend>
         <div className="chips">
@@ -87,7 +87,7 @@ export default function Estimator({ product }) {
       <p className="note">표시 금액은 선택하신 사양 기준의 안내 금액이며 배송비는 별도입니다. 이 화면에서는 파일이 저장되지 않으며, 견적 요청을 보내시면 담당자가 연락드려 파일 전달 방법을 안내해 드립니다.</p>
       <ContactPanel body={smsBody} lead="견적 요청 양식 대신 전화나 문자로 바로 물어보셔도 됩니다." />
       <div id="qreq" />
-      <QuoteRequest product={product} sel={sel} qty={qty} result={r} extra={{ design: mode === 'own' ? '보유 파일로 주문' : '디자인 의뢰 희망', fileName: file ? file.name : '', ...(isBox ? { size: sizeText, dims: dm } : {}) }} />
+      <QuoteRequest product={product} sel={sel} qty={qty} result={r} extra={{ design: mode === 'own' ? '보유 파일로 주문' : '디자인 의뢰 희망', fileName: file ? file.name : '', ...(rs ? { size: sizeText, dims: rs.dims, sizeCustom: rs.custom, sizeBase: rs.defaultLabel } : {}) }} />
       <ContactBar total={r.total} body={smsBody} />
     </div>
   );

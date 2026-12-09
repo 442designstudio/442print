@@ -165,3 +165,12 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 8px;
   .cbar a{flex:none;display:flex;align-items:center;justify-content:center;min-width:56px;padding:0 12px;font-size:13px;font-weight:600;border-left:1px solid #262626}
   .cbar a.on{background:var(--blue);color:#000}
 }
+
+/* 크기 칸 접고 펴기(v0.9.16) */
+.szp-head{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;font:inherit;color:var(--fg);text-align:left;padding:13px 14px;border:1px solid #2b2b2b;border-radius:2px;background:#0b0b0b;cursor:pointer}
+.szp-head:hover,.szp-head[aria-expanded=true]{border-color:var(--blue)}
+.szp-sum{display:flex;flex-direction:column;gap:2px}.szp-sum b{font-weight:600;font-size:14px}.szp-sum small{font-size:12px;color:var(--mut)}
+.szp-tog{flex:none;font-size:12px;color:var(--blue)}
+.szp-body{margin-top:12px}
+.bsz-ft{font-size:13px;font-weight:600;margin:0 0 6px}
+.bsz-fig svg{max-height:440px}

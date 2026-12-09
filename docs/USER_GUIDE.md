@@ -1,4 +1,4 @@
-# 사용 설명서 (운영자용) — v0.9.15
+# 사용 설명서 (운영자용) — v0.9.16
 
 이 문서는 코드를 모르셔도 사이트를 직접 고칠 수 있도록 만든 설명서입니다.
 **운영 사이트(https://print.442ds.com)에 바뀐 내용을 올리는 방법은 맨 아래 11번을 보세요. 폴더를 고치거나 덮어쓰는 것만으로는 사이트가 바뀌지 않습니다.**
@@ -113,6 +113,12 @@
 - 번호는 `lib/site.js` 의 `phone`(폰 하단 바에 쓰이는 번호)과 `phone2` 입니다. 번호를 바꾸면 모든 화면에 같이 반영됩니다.
 - 폰 하단 바는 폭 640px 미만에서만 보이고, 컴퓨터에서는 버튼 칸만 보입니다.
 
+## 7-2. 크기 칸과 그림 (v0.9.16)
+- 모든 품목(명함·전단·스티커·책자·패키지) 견적 화면에 "크기" 칸이 있습니다. 평소에는 한 줄로 접혀 있고, [크기·그림 보기]를 누르면 mm 입력과 그림(명함·전단은 재단선, 스티커는 칼선, 책자는 표지 펼침, 패키지는 완성 상자와 전개도)이 나옵니다.
+- 손님이 크기 옵션(소·중·대, A5 등)을 고르면 그 기본값이 자동으로 채워지고, 직접 바꾸면 "맞춤 크기"로 표시됩니다. 가격은 크기 옵션 기준이라 맞춤 크기는 견적서에서 금액을 조정하세요. 요청 화면·견적서 사양 칸·알림·문자에 크기가 같이 나옵니다.
+- **기본 mm 값과 입력 범위는 임시값**입니다. 바꾸려면 `lib/sizeSpec.js` 한 파일에서 고칩니다(패키지 소·중·대는 `PKG`, 전단·책자는 `ISO`, 입력 범위는 각 품목의 `fields`). 책자 책등 두께는 "쪽수÷2×0.1mm"의 대략값입니다.
+- 관리자 화면에서 새로 만든 상품은 크기 칸이 나오지 않습니다(기존처럼 동작). 크기 칸이 필요하면 `lib/sizeSpec.js` 에 그 상품의 slug 로 항목을 추가해야 합니다.
+
 ## 8. 관리자 화면 사용법 (v0.8.0)
 주소: `/admin/` (예: 내 PC 에서는 http://localhost:3000/admin/). 관리자로 등록된 이메일·비밀번호로 로그인합니다.
 - **메뉴 순서**: 상품·가격 관리 → 견적 요청 → 견적서 만들기 → 결제 내역 → 관리자 관리. 일하는 흐름대로이며 상단 메뉴와 관리자 홈 카드가 같은 순서입니다.
@@ -130,7 +136,7 @@
 1. ZIP 을 풀고 `.env.example` 파일을 복사해 이름을 `.env.local` 로 바꿉니다(개발용 주소·공개용 키가 들어 있습니다. 이 파일은 GitHub 에 올리지 않습니다).
 2. 터미널에서 `npm install` (새 패키지가 설치됩니다) → `npm run dev`.
 3. **결제 시험(v0.8.0)**: 토스페이먼츠 개발자센터(developers.tosspayments.com) 가입 → "API 개별 연동 키"의 **테스트** 키를 확인해, `.env.local` 에 `NEXT_PUBLIC_TOSS_CLIENT_KEY`(test_ck_…), `TOSS_SECRET_KEY`(test_sk_…), `SUPABASE_SERVICE_ROLE_KEY`(Supabase 대시보드 → 프로젝트 설정 → API 키의 secret/service_role)를 넣습니다. 이 3개 중 뒤 두 개는 **비밀 키**라 채팅·ZIP·GitHub 에 절대 올리지 않습니다.
-4. 실제 공개(Firebase App Hosting, 이전 전에는 Netlify)에서는 같은 이름들을 **운영용(442print-prod)** 값으로 호스팅 화면의 환경 변수에 넣습니다(11번 참고). DB 비밀번호는 어디에도 넣지 않습니다. 결제 라이브 키는 토스 가맹점 심사 후에만 씁니다.
+4. 현재 운영은 Netlify이며, 같은 이름들을 **운영용(442print-prod)** 값으로 호스팅 화면의 환경 변수에 넣습니다. Cloudflare 이전은 별도 검증과 사용자 승인 전까지 진행하지 않습니다. DB 비밀번호는 어디에도 넣지 않습니다. 결제 라이브 키는 토스 가맹점 심사 후에만 씁니다.
 5. `.env.local` 을 고친 뒤에는 `npm run dev` 를 껐다 다시 켜야 반영됩니다.
 
 ### 알림 설정 (v0.9.0, 둘 다 무료 범위, 필요한 것만 하셔도 됩니다)
@@ -162,69 +168,14 @@
 ## 10. 다른 사람에게 보여주기
 **v0.9.3 부터는 명령 하나로 됩니다: 프로젝트 폴더에서 `npm run share`** (처음 한 번은 `npm install` 먼저). 사이트가 켜지고, 잠시 뒤 `https://…trycloudflare.com/` 주소가 화면에 크게 나옵니다. 그 주소를 폰으로 열면 됩니다(카카오톡으로 보내도 됨). 끝낼 때는 Ctrl + C. 주소는 실행할 때마다 바뀌고 PC 가 꺼지면 접속되지 않으며, 주소를 아는 사람은 누구나 들어올 수 있으니 보여 줄 사람에게만 알려 주세요. `.env.local` 이 있어야 상품·접수가 동작합니다. 예전 방식(`npm run dev` + `npx cloudflared tunnel --url http://localhost:3000`)도 그대로 쓸 수 있습니다. 자세한 순서와 주의점은 README.md 를 보세요. 임시 주소는 실행할 때마다 바뀝니다. 고정 주소 print.442ds.com 은 지금 Netlify 에 있고 Firebase App Hosting 으로 옮기는 중이며(docs/DEPLOY_FIREBASE.md), 반영하는 방법은 아래 11번입니다.
 
-## 11. 운영 사이트(print.442ds.com)에 반영하기 (배포)
-> **호스팅 이전 안내(v0.9.13)**: Netlify 무료 플랜의 "Powered by Netlify" 뱃지를 없애려고 **Firebase App Hosting 으로 옮기는 중**입니다. 이전(docs/DEPLOY_FIREBASE.md)이 끝나고 print.442ds.com 이 Firebase 로 열리기 **전까지는 아래 "구 방식(Netlify)"**을, **끝난 뒤에는 11-F**를 씁니다. 어느 쪽인지 헷갈리면 AI 에게 물어보세요.
+## 11. 운영 사이트(print.442ds.com)에 반영하기 (현재 배포 보류)
 
-### 11-F. 새 방식: Firebase App Hosting (이전 완료 후)
-**Netlify 와 가장 다른 점: 이제 "GitHub 에 올리는 순간" 사이트가 자동으로 바뀝니다.** GitHub 저장소의 `main` 이 운영 사이트의 원본이고, 명령어 입력은 필요 없습니다. 그래서 확인을 끝낸 뒤에만 올리세요.
-1. **시험**: 먼저 dev 폴더에서 `npm run dev` 로 확인합니다(미리 보기 배포 단계는 없습니다).
-2. **백업**: `prod_442print` 폴더를 통째로 복사해 둡니다. 예: `prod_442print_백업_1207`.
-3. **덮어쓰기**: 받은 전체 ZIP 을 풀면 맨 위에 `print-shop` 폴더가 있습니다. 그 **안의 내용**을 `prod_442print` 에 덮어씁니다. `.env.local` 이 **없는지** 확인합니다(있으면 다른 곳으로 옮기세요).
-4. **GitHub 에 올리기**: GitHub 저장소 페이지 → Add file → Upload files → `prod_442print` 안의 파일·폴더를 끌어다 놓기 → 아래 Commit changes(main 에 직접). **올리면 안 되는 것**: `node_modules`, `.next`, `.env` 계열, `.netlify`. 이번 버전에서 사라진 파일은 자동으로 지워지지 않으니 필요하면 GitHub 웹에서 직접 삭제합니다.
-5. **자동 배포 확인**: Firebase 콘솔 → App Hosting 에서 롤아웃이 끝날 때까지 기다립니다(몇 분). 끝나면 https://print.442ds.com 을 **Ctrl+F5 로 새로고침**해서 확인하고, 폰에서도 한 번 봅니다.
-6. 오류가 나면 콘솔의 빌드 로그 글을 그대로 AI 에게 전달하세요.
+**현재 운영 사이트는 Netlify에서 계속 서비스합니다.** 무료 Cloudflare 이전 가능성을 검토 중이지만, 결제·관리자·카카오 알림 등 서버 기능을 보존하고 카페24 네임서버를 유지할 수 있는 구성을 아직 검증하지 않았습니다.
 
-- **환경 변수(키·주소)**: Firebase 콘솔 → App Hosting → 백엔드 → Settings → Environment. 공개용 3개(`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`)는 `apphosting.yaml` 에 있고, 비밀 키는 이 콘솔 화면에만 입력합니다(채팅·ZIP·GitHub·노션 금지). 바꾼 뒤에는 새 롤아웃이 돌아야 반영됩니다.
-- **정식 공개 때**: 환경 변수에 `ALLOW_INDEXING` = `true` 를 추가하고 새 롤아웃을 돌리면 검색 노출 차단이 풀립니다.
-- **되돌리기**: GitHub 에 백업 폴더의 이전 내용을 다시 올리면 이전 상태로 새 롤아웃이 돕니다. DB(Supabase) 변경은 되돌아가지 않습니다.
-- **비용**: 무료 한도를 넘으면 요금이 나올 수 있습니다(Blaze 종량제). `apphosting.yaml` 의 `maxInstances: 3` 이 상한이며, 예산 알림은 알려 줄 뿐 자동으로 막지는 않습니다.
-- DB(Supabase)를 바꾸는 버전은 SQL 적용이 따로 필요합니다. 개발용에서 먼저 시험한 뒤 **AI 에게 운영용 적용을 요청**하세요(운영 DB 는 사용자 확인 없이 바꾸지 않습니다).
-- **한눈에 보는 순서**: dev 에서 시험 → 백업 → prod 폴더에 덮어쓰기 → `.env.local` 없는지 확인 → GitHub 웹에서 Upload files → 롤아웃 완료 확인 → print.442ds.com 확인.
+- 지금은 이 프로젝트의 변경 내용을 운영 사이트에 배포하지 마세요.
+- 카페24 DNS, 네임서버, Netlify 사이트·환경 변수, Cloudflare 설정을 임의로 변경하지 마세요.
+- Firebase App Hosting 및 Blaze 요금제는 사용하지 않습니다. `apphosting.yaml` 과 `docs/DEPLOY_FIREBASE.md` 는 제거된 파일이므로 다시 추가하지 마세요.
+- Cloudflare 이전은 별도 테스트 주소에서 화면·SSR·API·결제 흐름을 확인하고, 사용자가 최종 승인한 뒤에만 진행합니다.
+- `.env.local`, Supabase service-role 키, 토스 시크릿 키, Resend·카카오 비밀 키는 ZIP·GitHub·채팅에 넣지 않습니다.
 
-### 구 방식(Netlify) — 이전이 끝나기 전까지만 사용
-**가장 중요한 것: 폴더를 고치거나 새 파일을 덮어써도 사이트는 저절로 바뀌지 않습니다.** GitHub 를 연결하지 않았기 때문에 "저장하면 자동 반영"이 없고, 아래 명령을 **직접 실행한 순간의 폴더 내용**이 사이트에 올라갑니다.
-
-### 11-1. 구조 이해하기
-| 이름 | 역할 |
-|---|---|
-| `dev_442print` 폴더 | 시험용. 개발용 DB(442print-dev)와 연결된 `.env.local` 이 여기에만 있습니다. |
-| `prod_442print` 폴더 | 운영용. **`.env.local` 이 없어야 합니다**(있으면 개발용 키가 섞일 수 있습니다). |
-| `.netlify` 숨김 폴더 | prod 폴더 안에 있고 "이 폴더 = Netlify 의 print442 사이트"라는 연결 정보입니다. **지우거나 빼먹지 마세요.** |
-| Netlify 사이트 `print442` | 실제로 손님에게 보이는 사이트. 주소 print.442ds.com 이 여기로 연결되어 있습니다. |
-| Netlify 환경 변수 | 운영용 DB 주소·키 등. 폴더가 아니라 Netlify 화면에 저장되어 있습니다. |
-
-### 11-2. 새 버전을 받았을 때 (매번 같은 순서)
-1. **백업**: `prod_442print` 폴더를 통째로 복사해 둡니다(`.netlify` 포함). 예: `prod_442print_백업_1207`.
-2. **덮어쓰기**: 받은 전체 ZIP 을 풀면 맨 위에 `print-shop` 폴더가 있습니다. 그 **안의 내용**을 `prod_442print` 에 덮어씁니다(`print-shop` 폴더 자체를 넣지 않습니다). 변경분 ZIP 이면 안에 든 파일만 같은 위치에 덮어씁니다. `.netlify`, `node_modules` 는 건드리지 않습니다.
-3. **확인**: `prod_442print` 안에 `.env.local` 파일이 **없는지** 봅니다. 있으면 다른 곳으로 옮기세요.
-4. **배포**: PowerShell 을 열고 아래 두 줄을 차례로 입력합니다.
-```
-cd C:\Users\qkffkf\Desktop\442print\prod_442print
-npx.cmd netlify-cli deploy --build --prod
-```
-5. 몇 분 뒤 끝나면 https://print.442ds.com 을 **Ctrl+F5 로 새로고침**해서 바뀐 내용을 확인합니다. 폰에서도 한 번 확인하세요.
-6. 오류가 나면 터미널 글을 그대로 AI 에게 전달하세요.
-
-- PowerShell 은 어느 폴더에서 열어도 되지만, **2번째 줄(`cd …`)로 prod 폴더에 들어간 뒤** 배포해야 합니다. 폴더 위치(경로)가 바뀌면 `cd` 뒤의 경로만 바꾸세요.
-- `--prod` 를 빼고 `npx.cmd netlify-cli deploy --build` 만 입력하면 운영 주소는 그대로 두고 **미리 보기용 임시 주소**에만 올라갑니다. 불안한 변경은 먼저 이렇게 올려 확인하세요.
-- 배포 횟수와 접속량은 Netlify 무료 한도에 들어가므로, 자잘한 수정은 모아서 한 번에 올리세요.
-- DB(Supabase)를 바꾸는 버전은 SQL 적용이 따로 필요합니다. 개발용에서 먼저 시험한 뒤 **AI 에게 운영용 적용을 요청**하세요(운영 DB 는 사용자 확인 없이 바꾸지 않습니다). 배포를 되돌려도 DB 변경은 되돌아가지 않습니다.
-
-### 11-3. 폴더를 새로 만들었거나 옮겼을 때
-`.netlify` 폴더가 없는 새 폴더에서 배포하면 사이트 연결을 다시 묻습니다. 그때는 한 번만 아래를 실행하고 같은 폴더에서 11-2 의 4번을 하면 됩니다.
-```
-npx.cmd netlify-cli link --name print442
-```
-로그인이 풀렸다는 글이 나오면 `npx.cmd netlify-cli login` 후 다시 시도합니다.
-
-### 11-4. 환경 변수(키·주소)를 바꿀 때
-Netlify 화면: Site configuration → Environment variables 에서 바꿉니다. **바꾼 뒤에는 11-2 의 4번(배포)을 다시 해야 반영됩니다.** 비밀 키(`SUPABASE_SERVICE_ROLE_KEY`, `TOSS_SECRET_KEY`, `RESEND_API_KEY`, `KAKAO_*`)는 채팅·ZIP·노션에 적지 말고 Netlify 화면에만 입력합니다. 운영 사이트에는 심사가 끝나기 전까지 토스 **테스트** 키를 씁니다.
-
-### 11-5. 잘못 올렸을 때 되돌리기
-Netlify 화면 → Deploys → 이전에 잘 되던 배포를 눌러 **Publish deploy** 를 선택하면 그 상태로 돌아갑니다. 폴더도 11-2 의 1번 백업으로 되돌려 두세요.
-
-### 11-6. 정식 공개할 때
-지금은 모든 페이지에 "검색 노출 차단(noindex)"이 걸려 있습니다. 정식 공개 때 Netlify 환경 변수에 `ALLOW_INDEXING` = `true` 를 추가하고 다시 배포하면 풀립니다. 그 전에 실제 가격표·사진·통신판매업 신고번호·토스 라이브 키 등을 마스터 프롬프트의 6번-H 점검표대로 준비하세요.
-
-### 11-7. 한눈에 보는 순서
-시험(dev 폴더) → 백업 → prod 폴더에 덮어쓰기 → `.env.local` 없는지 확인 → `cd` 로 prod 폴더 이동 → `npx.cmd netlify-cli deploy --build --prod` → print.442ds.com 확인.
+**GitHub 변경 사항 올리기**는 운영 배포와 별개입니다. 변경 파일을 검토하고 로컬 테스트를 마친 뒤, 사용자가 PowerShell에서 `git status` 로 변경 목록을 확인하고 `git add` → `git commit` → `git push origin main` 순서로 올립니다. `node_modules`, `.next`, `.env` 계열은 올리지 않습니다. 운영 DNS와 배포 설정은 이 작업으로 변경하지 않습니다.
