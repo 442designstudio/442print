@@ -1,4 +1,8 @@
 # 변경 기록
+## v0.9.13
+- 호스팅 이전 준비(Netlify 무료 뱃지 → Firebase App Hosting): apphosting.yaml 추가(서버 상한 maxInstances 3, 공개용 환경 변수 3개), docs/DEPLOY_FIREBASE.md 추가, docs/USER_GUIDE.md 11번에 새 방식 11-F 추가(기존 Netlify 방식은 이전 완료 전까지 유지), lib/legal.js 호스팅 업체 표기를 Google LLC(미국)로 입력, .gitignore 에 .netlify 추가, README 문구 정리. netlify.toml 은 이전 완료 전까지 그대로 둠. 빌드·배포는 이 환경에서 검증하지 못함
+## v0.9.12
+- 한글 상호를 통신판매업 신고증 표기에 맞춰 붙여 씀: lib/site.js 의 studioKo '442 디자인 스튜디오' → '442디자인스튜디오' (푸터·이용약관·개인정보처리방침에 자동 반영). 소개 문구의 일반 표현 "디자인 스튜디오" 는 상호가 아니라 그대로 둠
 ## v0.9.11
 - 통신판매업 신고번호(제 2022-서울동대문-1034 호)를 lib/site.js 의 mailOrderNo 에 입력: 푸터와 이용약관(회사 정보)에 자동 표시됨. 사용 설명서 3번 문구 정정
 ## v0.9.10

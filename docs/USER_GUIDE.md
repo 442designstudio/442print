@@ -124,7 +124,7 @@
 1. ZIP 을 풀고 `.env.example` 파일을 복사해 이름을 `.env.local` 로 바꿉니다(개발용 주소·공개용 키가 들어 있습니다. 이 파일은 GitHub 에 올리지 않습니다).
 2. 터미널에서 `npm install` (새 패키지가 설치됩니다) → `npm run dev`.
 3. **결제 시험(v0.8.0)**: 토스페이먼츠 개발자센터(developers.tosspayments.com) 가입 → "API 개별 연동 키"의 **테스트** 키를 확인해, `.env.local` 에 `NEXT_PUBLIC_TOSS_CLIENT_KEY`(test_ck_…), `TOSS_SECRET_KEY`(test_sk_…), `SUPABASE_SERVICE_ROLE_KEY`(Supabase 대시보드 → 프로젝트 설정 → API 키의 secret/service_role)를 넣습니다. 이 3개 중 뒤 두 개는 **비밀 키**라 채팅·ZIP·GitHub 에 절대 올리지 않습니다.
-4. 실제 공개(Netlify)에서는 같은 이름들을 **운영용(442print-prod)** 값으로 Netlify 의 환경 변수에 넣습니다(11번 참고). DB 비밀번호는 어디에도 넣지 않습니다. 결제 라이브 키는 토스 가맹점 심사 후에만 씁니다.
+4. 실제 공개(Firebase App Hosting, 이전 전에는 Netlify)에서는 같은 이름들을 **운영용(442print-prod)** 값으로 호스팅 화면의 환경 변수에 넣습니다(11번 참고). DB 비밀번호는 어디에도 넣지 않습니다. 결제 라이브 키는 토스 가맹점 심사 후에만 씁니다.
 5. `.env.local` 을 고친 뒤에는 `npm run dev` 를 껐다 다시 켜야 반영됩니다.
 
 ### 알림 설정 (v0.9.0, 둘 다 무료 범위, 필요한 것만 하셔도 됩니다)
@@ -154,9 +154,28 @@
 - 홈 화면 앱 설치에는 https 주소가 필요합니다. 내 PC 에서 http://localhost:3000 으로 열면 안드로이드 Chrome 에서는 동작하지만 아이폰은 임시 주소(cloudflared)로 열어 시험하세요.
 
 ## 10. 다른 사람에게 보여주기
-**v0.9.3 부터는 명령 하나로 됩니다: 프로젝트 폴더에서 `npm run share`** (처음 한 번은 `npm install` 먼저). 사이트가 켜지고, 잠시 뒤 `https://…trycloudflare.com/` 주소가 화면에 크게 나옵니다. 그 주소를 폰으로 열면 됩니다(카카오톡으로 보내도 됨). 끝낼 때는 Ctrl + C. 주소는 실행할 때마다 바뀌고 PC 가 꺼지면 접속되지 않으며, 주소를 아는 사람은 누구나 들어올 수 있으니 보여 줄 사람에게만 알려 주세요. `.env.local` 이 있어야 상품·접수가 동작합니다. 예전 방식(`npm run dev` + `npx cloudflared tunnel --url http://localhost:3000`)도 그대로 쓸 수 있습니다. 자세한 순서와 주의점은 README.md 를 보세요. 임시 주소는 실행할 때마다 바뀝니다. 고정 주소 print.442ds.com 은 Netlify 에 올라가 있으며, 거기에 반영하는 방법은 아래 11번입니다.
+**v0.9.3 부터는 명령 하나로 됩니다: 프로젝트 폴더에서 `npm run share`** (처음 한 번은 `npm install` 먼저). 사이트가 켜지고, 잠시 뒤 `https://…trycloudflare.com/` 주소가 화면에 크게 나옵니다. 그 주소를 폰으로 열면 됩니다(카카오톡으로 보내도 됨). 끝낼 때는 Ctrl + C. 주소는 실행할 때마다 바뀌고 PC 가 꺼지면 접속되지 않으며, 주소를 아는 사람은 누구나 들어올 수 있으니 보여 줄 사람에게만 알려 주세요. `.env.local` 이 있어야 상품·접수가 동작합니다. 예전 방식(`npm run dev` + `npx cloudflared tunnel --url http://localhost:3000`)도 그대로 쓸 수 있습니다. 자세한 순서와 주의점은 README.md 를 보세요. 임시 주소는 실행할 때마다 바뀝니다. 고정 주소 print.442ds.com 은 지금 Netlify 에 있고 Firebase App Hosting 으로 옮기는 중이며(docs/DEPLOY_FIREBASE.md), 반영하는 방법은 아래 11번입니다.
 
 ## 11. 운영 사이트(print.442ds.com)에 반영하기 (배포)
+> **호스팅 이전 안내(v0.9.13)**: Netlify 무료 플랜의 "Powered by Netlify" 뱃지를 없애려고 **Firebase App Hosting 으로 옮기는 중**입니다. 이전(docs/DEPLOY_FIREBASE.md)이 끝나고 print.442ds.com 이 Firebase 로 열리기 **전까지는 아래 "구 방식(Netlify)"**을, **끝난 뒤에는 11-F**를 씁니다. 어느 쪽인지 헷갈리면 AI 에게 물어보세요.
+
+### 11-F. 새 방식: Firebase App Hosting (이전 완료 후)
+**Netlify 와 가장 다른 점: 이제 "GitHub 에 올리는 순간" 사이트가 자동으로 바뀝니다.** GitHub 저장소의 `main` 이 운영 사이트의 원본이고, 명령어 입력은 필요 없습니다. 그래서 확인을 끝낸 뒤에만 올리세요.
+1. **시험**: 먼저 dev 폴더에서 `npm run dev` 로 확인합니다(미리 보기 배포 단계는 없습니다).
+2. **백업**: `prod_442print` 폴더를 통째로 복사해 둡니다. 예: `prod_442print_백업_1207`.
+3. **덮어쓰기**: 받은 전체 ZIP 을 풀면 맨 위에 `print-shop` 폴더가 있습니다. 그 **안의 내용**을 `prod_442print` 에 덮어씁니다. `.env.local` 이 **없는지** 확인합니다(있으면 다른 곳으로 옮기세요).
+4. **GitHub 에 올리기**: GitHub 저장소 페이지 → Add file → Upload files → `prod_442print` 안의 파일·폴더를 끌어다 놓기 → 아래 Commit changes(main 에 직접). **올리면 안 되는 것**: `node_modules`, `.next`, `.env` 계열, `.netlify`. 이번 버전에서 사라진 파일은 자동으로 지워지지 않으니 필요하면 GitHub 웹에서 직접 삭제합니다.
+5. **자동 배포 확인**: Firebase 콘솔 → App Hosting 에서 롤아웃이 끝날 때까지 기다립니다(몇 분). 끝나면 https://print.442ds.com 을 **Ctrl+F5 로 새로고침**해서 확인하고, 폰에서도 한 번 봅니다.
+6. 오류가 나면 콘솔의 빌드 로그 글을 그대로 AI 에게 전달하세요.
+
+- **환경 변수(키·주소)**: Firebase 콘솔 → App Hosting → 백엔드 → Settings → Environment. 공개용 3개(`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`)는 `apphosting.yaml` 에 있고, 비밀 키는 이 콘솔 화면에만 입력합니다(채팅·ZIP·GitHub·노션 금지). 바꾼 뒤에는 새 롤아웃이 돌아야 반영됩니다.
+- **정식 공개 때**: 환경 변수에 `ALLOW_INDEXING` = `true` 를 추가하고 새 롤아웃을 돌리면 검색 노출 차단이 풀립니다.
+- **되돌리기**: GitHub 에 백업 폴더의 이전 내용을 다시 올리면 이전 상태로 새 롤아웃이 돕니다. DB(Supabase) 변경은 되돌아가지 않습니다.
+- **비용**: 무료 한도를 넘으면 요금이 나올 수 있습니다(Blaze 종량제). `apphosting.yaml` 의 `maxInstances: 3` 이 상한이며, 예산 알림은 알려 줄 뿐 자동으로 막지는 않습니다.
+- DB(Supabase)를 바꾸는 버전은 SQL 적용이 따로 필요합니다. 개발용에서 먼저 시험한 뒤 **AI 에게 운영용 적용을 요청**하세요(운영 DB 는 사용자 확인 없이 바꾸지 않습니다).
+- **한눈에 보는 순서**: dev 에서 시험 → 백업 → prod 폴더에 덮어쓰기 → `.env.local` 없는지 확인 → GitHub 웹에서 Upload files → 롤아웃 완료 확인 → print.442ds.com 확인.
+
+### 구 방식(Netlify) — 이전이 끝나기 전까지만 사용
 **가장 중요한 것: 폴더를 고치거나 새 파일을 덮어써도 사이트는 저절로 바뀌지 않습니다.** GitHub 를 연결하지 않았기 때문에 "저장하면 자동 반영"이 없고, 아래 명령을 **직접 실행한 순간의 폴더 내용**이 사이트에 올라갑니다.
 
 ### 11-1. 구조 이해하기

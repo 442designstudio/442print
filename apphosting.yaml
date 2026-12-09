@@ -1,0 +1,15 @@
+# Firebase App Hosting 설정 (v0.9.13). 비밀 키는 이 파일에 절대 쓰지 않습니다.
+# 아래 값은 모두 공개용입니다. 비밀 키(SUPABASE_SERVICE_ROLE_KEY, TOSS_SECRET_KEY, RESEND_API_KEY, KAKAO_*, NOTIFY_*)는
+# Firebase 콘솔 → App Hosting → 백엔드 → Settings → Environment 에 입력합니다(docs/DEPLOY_FIREBASE.md 4번).
+# 콘솔에서 입력한 값은 이 파일의 같은 이름 값보다 우선합니다.
+runConfig:
+  minInstances: 0   # 접속이 없을 때는 서버를 끕니다(첫 접속이 몇 초 느릴 수 있음).
+  maxInstances: 3   # 동시에 켜지는 서버 수 상한 = 비용 폭주 방지용 안전장치.
+
+env:
+  - variable: NEXT_PUBLIC_SITE_URL
+    value: https://print.442ds.com
+  - variable: NEXT_PUBLIC_SUPABASE_URL
+    value: https://gwbztckvlpmflwjcgblo.supabase.co
+  - variable: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+    value: sb_publishable_Nll0eUtfdybxBYLetehYkw_P9ASzgIj
