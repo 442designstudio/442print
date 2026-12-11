@@ -1,3 +1,5 @@
+# 주의(v0.9.13): 이 코드는 Cloudflare Pages 용입니다(정적 내보내기 + functions/api). 이 파일은 옛 Netlify 운영 사이트를 위한 기록이며,
+# 이 코드를 Netlify 에 배포하면 서버 함수가 없어 결제·알림이 동작하지 않습니다. 운영 Netlify 는 prod_442print 의 이전 코드로만 유지하세요.
 # Netlify 배포 설정. Next.js 는 Netlify 가 자동으로 인식합니다.
 # 검색 노출 차단(noindex)은 next.config.mjs 와 app/layout.js 에서 처리합니다(ALLOW_INDEXING=true 를 넣으면 풀림).
 [build.environment]

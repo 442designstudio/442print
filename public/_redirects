@@ -1,0 +1,7 @@
+# Cloudflare Pages 연결 규칙(200 = 주소는 그대로 두고 틀 화면을 보여 줌). 더 구체적인 규칙을 먼저 씁니다.
+# 상품 주소 /p/<상품주소>/ 는 모두 틀 화면 하나를 씁니다(상품은 화면이 주소를 읽어 찾음).
+/p/:slug/  /p/_/  200
+# 결제 주소 /pay/<토큰>/, /pay/<토큰>/success/, /pay/<토큰>/fail/
+/pay/:token/success/  /pay/_/success/  200
+/pay/:token/fail/     /pay/_/fail/     200
+/pay/:token/          /pay/_/          200

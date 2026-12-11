@@ -1,25 +1,8 @@
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { getProducts } from '@/lib/catalog';
-import Estimator from '@/components/Estimator';
-import { workImg } from '@/lib/works';
+import ProductView from '@/components/ProductView';
 
-export default async function ProductPage({ params }) {
-  const products = await getProducts();
-  const p = products.find((x) => x.slug === params.slug);
-  if (!p) notFound();
-  return (
-    <section className="page">
-      <div className="chips" style={{ marginBottom: 18 }}>
-        {products.map((x) => (
-          <Link key={x.slug} href={`/p/${x.slug}`} className={x.slug === p.slug ? 'chip on' : 'chip'}>{x.name}</Link>
-        ))}
-        <Link href="/custom" className="chip">맞춤 주문</Link>
-      </div>
-      {workImg(p.slug) && <img className="banner" src={workImg(p.slug)} alt={`${p.name} 인쇄 작업 사진`} />}
-      <h1>{p.name} 견적</h1>
-      <p className="sub">{p.tagline}</p>
-      <Estimator key={p.slug} product={p} />
-    </section>
-  );
-}
+// 정적 내보내기용 틀 화면 하나만 만듭니다("_" 는 실제 상품 주소로 쓸 수 없는 이름).
+// 실제 /p/<상품주소>/ 요청은 public/_redirects 가 이 틀 화면으로 연결하고, 상품은 ProductView 가 주소를 읽어 찾습니다.
+export function generateStaticParams() { return [{ slug: '_' }]; }
+export const metadata = { title: '견적 · 442 PRINT' };
+
+export default function ProductPage() { return <ProductView />; }

@@ -3,15 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "share": "node scripts/share.mjs"
+    "build": "next build && node scripts/pages-postbuild.mjs",
+    "dev": "node scripts/pages-dev.mjs",
+    "pages:deploy": "npm run build && wrangler pages deploy out --project-name=print-shop",
+    "share": "node scripts/share.mjs",
+    "test:functions": "node scripts/test-functions.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.78.0",
-    "next": "^14.2.35",
+    "next": "15.5.29",
     "react": "18.3.1",
     "react-dom": "18.3.1"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.23"
+    }
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
   }
 }

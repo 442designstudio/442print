@@ -2,7 +2,7 @@ import './globals.css';
 import SiteChrome from '@/components/SiteChrome';
 import InstallPrompt from '@/components/InstallPrompt';
 import { SITE } from '@/lib/site';
-import { getProducts } from '@/lib/catalog';
+import { CatalogProvider } from '@/components/CatalogProvider';
 
 export const metadata = {
   title: `${SITE.name} — ${SITE.desc}`,
@@ -16,8 +16,7 @@ export const metadata = {
 };
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#050505' };
 
-export default async function RootLayout({ children }) {
-  const products = await getProducts();
+export default function RootLayout({ children }) {
   return (
     <html lang="ko">
       <head>
@@ -25,7 +24,8 @@ export default async function RootLayout({ children }) {
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
       </head>
       <body>
-        <SiteChrome products={products.map((p) => ({ slug: p.slug, name: p.name }))} />
+        <CatalogProvider>
+        <SiteChrome />
         <main>{children}</main>
         <InstallPrompt />
         <footer className="foot"><div className="foot-in">
@@ -34,6 +34,7 @@ export default async function RootLayout({ children }) {
           <div className="legal">대표자 {SITE.ceo} · 사업자등록번호 {SITE.bizNo}{SITE.mailOrderNo ? ` · 통신판매업 신고번호 ${SITE.mailOrderNo}` : ''}</div>
           <div className="legal"><a href="/terms/">이용약관</a> · <a href="/refund/">환불·취소 규정</a> · <a href="/privacy/"><b>개인정보처리방침</b></a> · <a href="/install/">홈 화면에 추가하는 법</a> · <a href="/admin/">관리자</a></div>
         </div></footer>
+        </CatalogProvider>
       </body>
     </html>
   );

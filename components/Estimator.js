@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { calcPrice, won } from '@/lib/products';
 import QuoteRequest from '@/components/QuoteRequest';
 import SizePanel from '@/components/SizePanel';
-import { getSizeSpec, resolveSize } from '@/lib/sizeSpec';
+import FilePicker from '@/components/FilePicker';
+import { getSizeSpec, resolveSize, sizeGroupOf } from '@/lib/sizeSpec';
 import ContactPanel from '@/components/ContactPanel';
 import ContactBar from '@/components/ContactBar';
 import { specText } from '@/lib/contact';
@@ -13,23 +14,14 @@ export default function Estimator({ product }) {
   const [sel, setSel] = useState(Object.fromEntries(product.groups.map((g) => [g.key, g.choices[0].v])));
   const [qty, setQty] = useState(product.qtys[Math.min(2, product.qtys.length - 1)].v);
   const [mode, setMode] = useState('own');
-  const [file, setFile] = useState(null);
-  const [err, setErr] = useState('');
+  const [files, setFiles] = useState([]);
   // 크기 칸(소·중·대 등 기본값 + 직접 입력). 크기 옵션을 바꾸면 직접 입력한 값은 지워지고 새 기본값이 채워집니다.
   const spec = getSizeSpec(product.slug);
   const [over, setOver] = useState({});
-  const rs = spec ? resolveSize(spec, sel, over) : null;
+  const rs = spec ? resolveSize(spec, sel, over, product) : null;
   const sizeText = rs ? rs.text : '';
   const r = calcPrice(product, sel, qty);
   const smsBody = specText(product, sel, qty, r, { design: mode === 'own' ? '보유 파일로 주문' : '디자인 의뢰 희망', size: sizeText });
-
-  function pick(e) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    if (!/\.(pdf|ai|eps|psd|png|jpe?g)$/i.test(f.name)) { setErr('PDF, AI, EPS, PSD, PNG, JPG 파일만 올릴 수 있습니다.'); setFile(null); return; }
-    if (f.size > 50 * 1024 * 1024) { setErr('50MB 이하 파일만 올릴 수 있습니다.'); setFile(null); return; }
-    setErr(''); setFile(f);
-  }
 
   return (
     <div>
@@ -38,7 +30,7 @@ export default function Estimator({ product }) {
           <legend>{g.label}</legend>
           <div className="chips">
             {g.choices.map((c) => (
-              <button key={c.v} type="button" className={sel[g.key] === c.v ? 'chip on' : 'chip'} onClick={() => { setSel({ ...sel, [g.key]: c.v }); if (g.key === 'size') setOver({}); }}>{c.label}</button>
+              <button key={c.v} type="button" className={sel[g.key] === c.v ? 'chip on' : 'chip'} onClick={() => { setSel({ ...sel, [g.key]: c.v }); if (g.key === sizeGroupOf(product)?.key) setOver({}); }}>{c.label}</button>
             ))}
           </div>
         </fieldset>
@@ -61,17 +53,14 @@ export default function Estimator({ product }) {
         </div>
         {mode === 'own' ? (
           <div className="box">
-            <label htmlFor="up">파일 선택 (PDF, AI, EPS, PSD, PNG, JPG · 50MB 이하)</label>
-            <input id="up" type="file" accept=".pdf,.ai,.eps,.psd,.png,.jpg,.jpeg" onChange={pick} />
-            {file && <p style={{ margin: '8px 0 0' }}>선택됨: {file.name} ({(file.size / 1024 / 1024).toFixed(1)}MB)</p>}
-            <p className="note" style={{ margin: '8px 0 0' }}>가능하면 PDF나 AI 파일을 권장합니다. 사진 파일은 크기가 작으면 인쇄가 흐리게 나올 수 있습니다.</p>
+            <FilePicker files={files} setFiles={setFiles} label="인쇄 파일 선택 (여러 개 가능)" />
+            <p className="note" style={{ margin: '8px 0 0' }}>사진 파일은 크기가 작으면 인쇄가 흐리게 나올 수 있습니다. 고른 파일은 아래 견적 요청을 보낼 때 함께 올라갑니다.</p>
           </div>
         ) : (
           <div className="box">디자인 의뢰 비용은 <b>{product.name} 기준 안내</b>를 확인해 주세요. 주문 후 담당자가 연락드려 내용을 상담합니다.
             <div style={{ marginTop: 10 }}><Link className="btn" href="/design">디자인 비용 안내 보기</Link></div>
           </div>
         )}
-        {err && <div className="box err">{err}</div>}
       </fieldset>
 
       <div className="sum" aria-live="polite">
@@ -87,7 +76,7 @@ export default function Estimator({ product }) {
       <p className="note">표시 금액은 선택하신 사양 기준의 안내 금액이며 배송비는 별도입니다. 이 화면에서는 파일이 저장되지 않으며, 견적 요청을 보내시면 담당자가 연락드려 파일 전달 방법을 안내해 드립니다.</p>
       <ContactPanel body={smsBody} lead="견적 요청 양식 대신 전화나 문자로 바로 물어보셔도 됩니다." />
       <div id="qreq" />
-      <QuoteRequest product={product} sel={sel} qty={qty} result={r} extra={{ design: mode === 'own' ? '보유 파일로 주문' : '디자인 의뢰 희망', fileName: file ? file.name : '', ...(rs ? { size: sizeText, dims: rs.dims, sizeCustom: rs.custom, sizeBase: rs.defaultLabel } : {}) }} />
+      <QuoteRequest files={mode === 'own' ? files : []} product={product} sel={sel} qty={qty} result={r} extra={{ design: mode === 'own' ? '보유 파일로 주문' : '디자인 의뢰 희망', ...(rs ? { size: sizeText, dims: rs.dims, sizeCustom: rs.custom, sizeBase: rs.defaultLabel } : {}) }} />
       <ContactBar total={r.total} body={smsBody} />
     </div>
   );

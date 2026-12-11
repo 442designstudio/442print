@@ -3,8 +3,8 @@
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
-const nextBin = 'node_modules/next/dist/bin/next';
-if (!existsSync(nextBin)) {
+const devScript = 'scripts/pages-dev.mjs';
+if (!existsSync('node_modules/wrangler/bin/wrangler.js')) {
   console.error('\n먼저 이 폴더에서 npm install 을 한 번 실행해 주세요. (PowerShell 에서 스크립트 오류가 나면 npm.cmd install)\n');
   process.exit(1);
 }
@@ -15,8 +15,8 @@ const quit = (code = 0) => { for (const k of kids) { try { k.kill(); } catch { /
 process.on('SIGINT', () => quit(0));
 process.on('SIGTERM', () => quit(0));
 
-console.log('\n[1/2] 사이트를 켜는 중입니다…');
-const dev = spawn(process.execPath, [nextBin, 'dev'], { stdio: ['ignore', 'pipe', 'pipe'] });
+console.log('\n[1/2] 사이트를 켜는 중입니다… (처음에는 사이트를 만드느라 1분쯤 걸립니다)');
+const dev = spawn(process.execPath, [devScript], { stdio: ['ignore', 'pipe', 'pipe'] });
 kids.push(dev);
 dev.on('exit', (c) => { console.error(`\n사이트가 꺼졌습니다(코드 ${c}). 위 오류 글을 확인해 주세요.`); quit(1); });
 
@@ -48,8 +48,7 @@ function startTunnel(port) {
 const onDev = (buf) => {
   const s = String(buf);
   process.stdout.write(s);
-  const m = s.match(/localhost:(\d+)/);
-  if (m && /Ready|ready|Local/.test(s)) startTunnel(m[1]);
+  if (/Ready on/i.test(s)) startTunnel(8788);
 };
 dev.stdout.on('data', onDev);
 dev.stderr.on('data', (b) => process.stderr.write(b));

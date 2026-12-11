@@ -2,4 +2,13 @@ node_modules
 .next
 .env*.local
 out
-.netlify
+
+# OpenNext
+.open-next
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+
+!.env.example

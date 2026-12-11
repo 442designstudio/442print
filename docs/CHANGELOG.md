@@ -1,21 +1,40 @@
+## v0.9.16 — 작업지시서 · 봇 차단(Turnstile) · 접수 서버 경유
+- **작업지시서**: 관리자 → 견적 요청 → 요청을 열고 **[작업지시서]** → `/admin/workorder/?id=요청번호`. 주문번호·접수일·고객·연락처·주문 내용(상품·옵션·치수·디자인 또는 맞춤 규격·납기)·견적 당시 금액·요청사항·첨부 파일 목록·작업 점검표(파일 확인→교정→인쇄→후가공→검수→발송)·관리자 메모를 A4 한 장에 정리. [인쇄 / PDF 로 저장] 버튼(인쇄 때는 흰 종이·검은 글씨, 사이트 메뉴·버튼은 숨김)
+- **견적 접수가 서버를 거침**: 새 `functions/api/order-submit.js` 가 값 점검(DB 제약과 같은 규칙) → 봇 확인 → 저장 → 주문번호 생성(이제 서버가 만듦)까지 처리. 손님이 status·admin_memo·id·order_no 를 보내도 무시. `lib/requests.js` 가 이 서버를 부름(브라우저가 DB 에 직접 저장하지 않음)
+- **봇 차단 = Cloudflare Turnstile(무료)**: `TURNSTILE_SECRET_KEY`(서버 비밀) 가 있으면 확인 통과 토큰 없이는 저장하지 않음(확인 서비스 장애 시 안전하게 거절 503). 없으면 봇 차단 없이 저장(키를 넣기 전 상태). 화면은 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`(빌드 때 박힘)가 있을 때만 확인 칸을 보이고, 확인이 끝나야 접수 버튼이 켜짐. 두 키는 **함께** 넣어야 함
+- `supabase/after_cutover/20261211000000_lock_public_request_insert.sql`: 손님의 DB 직접 저장 권한을 없애 봇 차단을 우회하지 못하게 하는 SQL. **Cloudflare 전환이 끝난 뒤에만 실행**(옛 Netlify 코드의 접수가 멈추므로 migrations 폴더에 두지 않음, 롤백 SQL 포함)
+- **운영 DB(442print-prod)에 `20261210000000_order_files.sql` 적용 완료(2026-12-10, 사용자 승인)**: 주문번호 칸·파일 표·비공개 저장 공간 확인, 기존 운영 코드의 접수 방식에는 영향 없음(추가 칸·새 표뿐)
+- 새 파일: `functions/api/order-submit.js`, `components/TurnstileBox.js`, `components/admin/WorkOrder.js`, `app/admin/workorder/page.js`. 수정: `lib/requests.js`, `lib/endpoints.js`, `QuoteRequest`, `CustomForm`, `RequestsAdmin`(작업지시서 버튼·파일명 표시), `globals.css`(인쇄 스타일), `scripts/test-functions.mjs`
+- 검증: 자동 시험 132개 통과(접수 값 점검 9종·손님이 보낸 status 등 무시·봇 차단 켜짐/꺼짐·틀린/없는/너무 긴 토큰·확인 서비스 장애·IP 전달·비밀 키 누락), Chromium 에서 가짜 Turnstile 로 정상 토큰은 접수·틀린 토큰은 차단·스크립트가 막히면 버튼이 계속 잠김 확인, 작업지시서를 가짜 데이터로 화면/PDF 로 출력해 확인. **미검증**: 진짜 Turnstile 위젯(키 필요), 진짜 Supabase 에서 접수 저장, 관리자 로그인 상태의 작업지시서 화면, 폰 실화면
+## v0.9.15 — 파일 올리기 · 주문번호 · 주문 조회
+- **손님**: 견적 요청(상품 견적·맞춤 주문)에서 파일을 여러 개 골라 접수와 함께 올림(형식 PDF·AI·EPS·PSD·INDD·JPG·PNG·TIF·SVG·ZIP·HWP·DOC·PPT·XLS 등, 파일당 50MB, 주문당 10개·200MB). 접수하면 **주문번호(10자리, 예 AB2CD-EF3GH)** 가 나옴. 새 화면 **/order/ (주문 조회·파일 올리기)**: 주문번호 + 접수 때 적은 연락처로 진행 상태·올린 파일 확인, 파일 추가 업로드. 파일이 실패해도 접수는 유지되고 조회 화면에서 다시 올릴 수 있음. 푸터·메뉴에 "주문 조회" 링크
+- **관리자**: 견적 요청 화면에 주문번호와 **첨부 파일 목록(내려받기·삭제)**, 요청을 지울 때 파일도 같이 삭제, 화면을 열 때 **보관 기간(접수 후 90일)이 지난 파일·올리다 만 파일(1일 지남) 자동 정리**
+- **서버(Pages Functions)**: `functions/api/order.js`(손님: lookup·sign·complete, 주문번호+연락처 일치 필수, 틀리면 어느 쪽이 틀렸는지 알리지 않음, 90일 지난 주문은 업로드 거절), `functions/api/order-admin.js`(관리자: url·delete·purge·cleanup, 로그인 관리자만). 파일은 서버가 만든 1회용 업로드 주소로 브라우저가 저장 공간에 직접 올림(서버를 거치지 않음). 저장 경로는 `요청번호/랜덤ID.확장자`(원래 이름은 표에만)
+- **DB**: `supabase/migrations/20261210000000_order_files.sql` — quote_requests.order_no(형식 제한·유일), request_files 표(관리자 읽기만, 쓰기는 서버 전용 키), 비공개 저장 공간 order-files(50MB). **개발 DB(442print-dev)에 적용·권한 확인 완료, 운영 DB(442print-prod)는 v0.9.16 에서 적용 완료(2026-12-10)**
+- 새 파일: `lib/orderFilesShared.js`(규칙), `lib/orderFiles.js`, `components/FilePicker.js`·`OrderDone.js`·`OrderLookup.js`, `app/order/page.js`, `functions/_lib/auth.js`. 수정: `Estimator`·`QuoteRequest`·`CustomForm`(파일 칸), `lib/requests.js`(주문번호 생성·`submitWithFiles`), `RequestsAdmin`, `SiteChrome`, `globals.css`, `scripts/test-functions.mjs`
+- 검증: 자동 시험 110개 통과(주문 조회 권한·형식·크기·개수·합계·90일·다른 주문 파일 id 차단·관리자 권한·정리·삭제·비밀 키 누락), 개발 DB 에서 SQL 권한 시험(비로그인은 주문·파일 읽기·쓰기 불가, 형식 틀린 주문번호·중복 차단, 일반 로그인 사용자는 파일 표 0건), Chromium 에서 가짜 서버로 접수+파일 업로드→주문 조회→파일 추가→맞춤 주문 화면까지 확인. **미검증: 진짜 Supabase 저장 공간(1회용 업로드 주소·목록 조회·삭제 API 실제 동작), 관리자 화면의 내려받기·삭제 실제 클릭, 폰 실화면**
+## v0.9.14 — 관리자 화면에서 크기 기본값(mm) 수정
+- 관리자 → 상품·가격 관리: 옵션 묶음에 **"이 묶음을 '크기'로 사용"** 체크 → 선택지마다 mm 칸(명함·전단·스티커·책자 가로·세로, 패키지 장·폭·고·마개·날개). 범위 점검 후 저장하면 손님 화면의 크기 기본값(소·중·대, A5 등)이 바뀜. 값은 `products.groups` 의 선택지 `dims` 에 저장(**DB 변경·SQL 없음**). 크기 묶음은 상품당 하나
+- 손님 화면은 DB 의 `dims` 를 우선 쓰고, 없으면 코드 기본값(`lib/sizeSpec.js`)을 씀. 크기 묶음 key 가 `size` 가 아니어도 동작(`sizeGroupOf`)
+- 상품 목록의 **[기본 상품 N개 불러오기]** 버튼: DB 에 없는 기본 5개 상품(코드 기본값과 같은 내용, 크기 묶음에는 mm 포함)을 눌렀을 때만 추가. 명함은 크기 묶음이 없어 90×50 고정(관리자에서 "크기" 묶음을 추가하면 가능)
+- 저장 안내 문구 수정("손님이 화면을 새로 열면 바로 반영")
+- 검증: 관리자 화면을 Chromium 에서 가짜 Supabase 로 시험(기본 상품 불러오기 INSERT 내용, 크기 묶음 켜기·기본값 채움, 범위 오류 안내, 저장 UPDATE 내용), 손님 화면에서 DB 의 mm 가 닫힘 줄·입력칸·옵션 전환·직접 수정(맞춤 크기)·초기화에 반영되는지 확인, 자동 시험 75개 재통과. 미검증: 진짜 Supabase 에서의 저장(관리자 권한·RLS), 폰 실화면
+## v0.9.13 — Cloudflare Pages 이전(코드 변환, 로컬 검증까지)
+- **사이트를 정적 내보내기(`output: 'export'`) + Pages Functions 구조로 변환.** OpenNext/Workers 설정(`open-next.config.ts`, `wrangler.jsonc`, `@opennextjs/cloudflare`)을 제거. 서버 API 4개를 `functions/api/` 로 이식(`app/api/` 삭제): pay-info, pay-confirm, notify, kakao/callback. 로직·보안 규칙은 그대로, 바뀐 것은 입출력(`NextResponse`→`Response`, `process.env`→`context.env`, `Buffer`→`btoa`, 워커에서 지원 안 되는 `fetch cache` 옵션 제거)
+- **기존 폴더에 덮어쓸 때 반드시 삭제할 것**: `app/api` 폴더 전체(남아 있으면 빌드 오류), `open-next.config.ts`, `wrangler.jsonc`, `public/_headers`(이제 빌드가 만듦), 그리고 `npm install` 다시 실행(package-lock.json 변경)
+- 새 파일: `lib/runtimeEnv.js`(서버 환경 변수 보관), `lib/endpoints.js`(외부 서비스 주소, 시험용 덮어쓰기 포함), `functions/_lib/http.js`, `components/CatalogProvider.js`·`ProductTiles.js`·`ProductView.js`·`PayShell.js`, `public/_redirects`·`_routes.json`, `scripts/pages-postbuild.mjs`(out/_headers)·`pages-dev.mjs`·`test-functions.mjs`
+- 상품 목록은 화면이 열릴 때 브라우저가 Supabase 공개 목록을 읽음(실패·6초 지연·빈 목록이면 기본 목록). 상품·결제 화면(`/p/..`, `/pay/..`)은 틀 화면 + `_redirects` 연결, 화면이 주소에서 상품·토큰을 읽음. 상품·결제 이동 링크는 일반 링크(`<a>`)
+- `npm run dev` = 사이트를 만들어 `wrangler pages dev`(http://localhost:8788)로 켬(`.env.local`→`.dev.vars` 자동 복사), `npm run share` 도 이에 맞춰 수정, `npm run test:functions` 자동 시험 추가, `npm run pages:deploy`(사용자 승인 후)
+- 검증(로컬 Pages 환경 wrangler 4 + 가짜 서버): 자동 시험 75개 통과(경로·결제 검증·알림·카카오·비밀 키 누락), Chromium 에서 홈·상품·새 상품·새로고침·없는 상품·결제 화면·성공/실패 화면 확인. **미검증: 실제 Cloudflare 배포·미리보기, 진짜 토스·Resend·카카오·Supabase 연결, 관리자 로그인 흐름**
+- 기록 보충: 이 ZIP 의 코드에는 이전에 만든 문자 연결(전화·문자 버튼, 폰 하단 고정 바)과 품목별 크기 칸(소·중·대 기본값, 접고 펴기, 그림, 패키지 완성 상자)이 이미 들어 있음(이 기록에는 없었음)
+
+## v0.9.12 (2026-12-09)
+- 최신 `dev_442print.zip`을 기준으로 Cloudflare Pages 이전 가능 구조를 분석.
+- 카페24 네임서버를 유지하면서 `print.442ds.com`만 CNAME 연결하는 방식과, 현재 Next.js 15 + OpenNext가 Pages와 다른 Workers 배포 구조임을 구분해 기록.
+- 동적 상품/결제 경로와 4개 서버 API, 결제·관리자·알림·Kakao OAuth 보안 요구사항을 Pages 이식 문서 및 Master Prompt에 반영.
+- Pages 코드 변환·preview·실제 배포·DNS 변경은 아직 실행하지 않음. 운영 사이트와 DNS 보호.
+
 # 변경 기록
-## v0.9.16
-- Firebase 설정은 복원하지 않음. Cloudflare 무료 이전은 구조 검토 단계이며, 검증 전까지 운영 Netlify와 DNS는 변경하지 않음.
-- **크기 칸을 모든 품목으로 확대하고 접고 펼 수 있게 변경**: 명함·전단·스티커·책자·패키지 견적 화면에 "크기" 칸이 생김. 평소에는 현재 크기 한 줄(예: "장 80 × 폭 50 × 고 100mm / 기본값 · 소")만 보이고, [크기·그림 보기]를 누르면 mm 입력(숫자칸+슬라이더)과 그림이 펼쳐짐
-- **소·중·대(또는 A5·B5·A4, 50·70·100 등) 크기 옵션을 고르면 그 기본값이 mm 칸에 자동으로 채워짐**. 직접 고치면 "맞춤 크기"로 표시되고 [기본값으로 되돌리기] 가능. 크기 옵션을 다시 고르면 직접 입력한 값은 지워짐. 가격은 여전히 크기 옵션 기준이며, 맞춤 크기는 "담당자가 견적서에서 금액 조정"으로 안내
-- 그림: 명함·전단(완성 크기·재단 여유 3mm·안전선), 스티커(사각·원형·자유 모양 칼선), 책자(표지 펼침: 뒤표지·책등·앞표지, 중철은 접는 선), 패키지(**완성 상자 입체 그림** + 전개도)
-- 요청·문자·알림·견적서에 크기가 같이 저장·표시됨(detail.size, dims, sizeCustom, sizeBase). DB 변경 없음
-- 새 파일 lib/sizeSpec.js(품목별 기본값·입력 범위·그림 선택), lib/sizeDiagrams.js(그림 만들기), components/SizePanel.js. components/BoxSizeFields.js 는 SizePanel 로 대체되어 삭제(기존 폴더에 남아 있어도 쓰이지 않음)
-- 모든 mm 기본값·입력 범위·책등 두께 계산(쪽수÷2×0.1mm)은 **임시 참고값**(사장님 확인 필요)
-## v0.9.15
-- **전화·문자 연결** 추가(참고 사이트 pndfactory.co.kr 방식). ① 상품 견적 화면: 합계 아래 **[전화] [문자] 버튼 칸**(번호별, lib/site.js 의 phone·phone2) — 문자 버튼을 누르면 문자 앱이 열리고 **선택한 사양(상품·옵션·수량·상자 치수·디자인 여부·안내 합계)이 본문에 미리 채워짐**. ② 폰(폭 640px 미만) **하단 고정 바**: 합계 · 전화 · 문자 · 견적(견적 요청 양식으로 이동), 하단 메뉴 바로 위. ③ 맞춤 주문 화면 위쪽에 전화·문자 칸(본문은 문의 머리말만). ④ 푸터·전체 메뉴에 문자 링크. 새 파일 lib/contact.js, components/ContactPanel.js, components/ContactBar.js. DB 변경 없음
-- 문자 본문 채우기는 기기별 방식이 달라(아이폰 `sms:번호&body=`, 안드로이드 `sms:번호?body=`) 기기를 구분해 만듦. **실제 폰 시험 필요**
-## v0.9.14
-- 패키지 견적 화면에 **상자 크기 입력 + 전개도 그림** 추가: 장·폭·고·마개·날개(mm)를 입력(숫자칸+슬라이더)하면 단상자 전개도가 바로 바뀌고 펼친 크기(기본값 285×240mm)를 표시. 새 파일 lib/boxDiagram.js(그림 계산·SVG 생성), components/BoxSizeFields.js, 스타일은 app/globals.css 끝에 추가. 입력값은 견적 요청의 detail(size, dims)에 저장돼 DB 변경 없음. 관리자 요청 화면·견적서 사양 칸·접수 알림에 크기 표시. 가격은 아직 크기 입력의 영향을 받지 않음(기존 소·중·대 옵션 유지). 다른 상품은 변화 없음
-## v0.9.13
-- 호스팅 이전 준비(Netlify 무료 뱃지 → Firebase App Hosting): apphosting.yaml 추가(서버 상한 maxInstances 3, 공개용 환경 변수 3개), docs/DEPLOY_FIREBASE.md 추가, docs/USER_GUIDE.md 11번에 새 방식 11-F 추가(기존 Netlify 방식은 이전 완료 전까지 유지), lib/legal.js 호스팅 업체 표기를 Google LLC(미국)로 입력, .gitignore 에 .netlify 추가, README 문구 정리. netlify.toml 은 이전 완료 전까지 그대로 둠. 빌드·배포는 이 환경에서 검증하지 못함
-## v0.9.12
-- 한글 상호를 통신판매업 신고증 표기에 맞춰 붙여 씀: lib/site.js 의 studioKo '442 디자인 스튜디오' → '442디자인스튜디오' (푸터·이용약관·개인정보처리방침에 자동 반영). 소개 문구의 일반 표현 "디자인 스튜디오" 는 상호가 아니라 그대로 둠
 ## v0.9.11
 - 통신판매업 신고번호(제 2022-서울동대문-1034 호)를 lib/site.js 의 mailOrderNo 에 입력: 푸터와 이용약관(회사 정보)에 자동 표시됨. 사용 설명서 3번 문구 정정
 ## v0.9.10

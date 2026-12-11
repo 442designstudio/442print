@@ -1,35 +1,40 @@
 'use client';
 import { useState } from 'react';
 import { won } from '@/lib/products';
-import { submitRequest, depositOf, DEPOSIT_RATE, PRIVACY_TEXT } from '@/lib/requests';
+import { submitWithFiles, depositOf, DEPOSIT_RATE, PRIVACY_TEXT } from '@/lib/requests';
+import OrderDone from '@/components/OrderDone';
+import TurnstileBox, { TURNSTILE_SITE_KEY } from '@/components/TurnstileBox';
 
 // 상품 견적 화면의 "주문하기" 버튼 아래: 대량 주문·견적 요청(+계약금 30% 방식 희망)
-export default function QuoteRequest({ product, sel, qty, result, extra }) {
+export default function QuoteRequest({ product, sel, qty, result, extra, files = [] }) {
   const [v, setV] = useState({ name: '', company: '', phone: '', email: '', message: '', deposit: true, consent: false, website: '' });
-  const [state, setState] = useState({ busy: false, done: false, err: '' });
+  const [token, setToken] = useState('');
+  const [tsKey, setTsKey] = useState(0);
+  const [state, setState] = useState({ busy: false, done: false, err: '', result: null, step: '' });
   const set = (k) => (e) => setV({ ...v, [k]: e.target.value });
   const dep = depositOf(result.total);
 
   async function send(e) {
     e.preventDefault();
-    if (v.website) { setState({ busy: false, done: true, err: '' }); return; } // 자동 입력 방지용 숨은 칸이 채워지면 조용히 무시
+    if (v.website) { setState({ busy: false, done: true, err: '', result: null, step: '' }); return; } // 자동 입력 방지용 숨은 칸이 채워지면 조용히 무시
     if (!v.consent) { setState({ ...state, err: '개인정보 수집·이용에 동의해 주세요.' }); return; }
-    setState({ busy: true, done: false, err: '' });
+    setState({ busy: true, done: false, err: '', result: null, step: '' });
     const labels = product.groups.map((g) => ({ group: g.label, label: g.choices.find((c) => c.v === sel[g.key])?.label || '' }));
-    const res = await submitRequest({
+    const res = await submitWithFiles({
       kind: 'product',
       customer_name: v.name.trim(), company: v.company.trim(), phone: v.phone.trim(), email: v.email.trim(),
       message: v.message.trim(), wants_deposit: v.deposit, consent: true,
       product_slug: product.slug, product_name: product.name, qty,
       selections: { sel, labels },
       price_snapshot: { unit: result.unit, supply: result.supply, vat: result.vat, total: result.total },
-      detail: extra || {},
-    });
-    setState({ busy: false, done: res.ok, err: res.ok ? '' : res.error });
+      detail: { ...(extra || {}), fileNames: files.map((f) => f.name) },
+    }, files, (p) => setState((st) => ({ ...st, step: p.state === 'uploading' ? `파일 올리는 중 (${p.index + 1}/${p.total}) ${p.name}` : st.step })), token);
+    setTsKey((k) => k + 1); // 확인 토큰은 1회용이라 접수 때마다 새로 받습니다
+    setState({ busy: false, done: res.ok, err: res.ok ? '' : res.error, result: res.ok ? res : null, step: '' });
   }
 
   if (state.done) {
-    return <div className="adm-ok" role="status" style={{ marginTop: 22 }}>견적 요청이 접수되었습니다. 담당자가 확인 후 입력하신 연락처로 견적서를 보내 드립니다. 감사합니다.</div>;
+    return <div style={{ marginTop: 22 }}>{state.result ? <OrderDone result={state.result} /> : <div className="adm-ok" role="status">견적 요청이 접수되었습니다.</div>}</div>;
   }
 
   return (
@@ -62,8 +67,9 @@ export default function QuoteRequest({ product, sel, qty, result, extra }) {
           <span>개인정보 수집·이용에 동의합니다. <span className="note">{PRIVACY_TEXT}</span> <a href="/privacy/" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline' }}>전문 보기</a></span>
         </label>
         {state.err && <div className="box err" role="alert">{state.err}</div>}
-        <button className="btn buy" type="submit" disabled={state.busy}>{state.busy ? '보내는 중…' : '견적 요청 보내기'}</button>
-        <p className="note">첨부하실 파일은 접수 후 담당자가 안내하는 방법으로 보내 주세요. (파일 업로드는 다음 단계에서 연결됩니다.)</p>
+        <TurnstileBox onToken={setToken} resetKey={tsKey} />
+        <button className="btn buy" type="submit" disabled={state.busy || (TURNSTILE_SITE_KEY && !token)}>{state.busy ? (state.step || '보내는 중…') : files.length ? `견적 요청 보내기 (파일 ${files.length}개 함께 올림)` : '견적 요청 보내기'}</button>
+        {files.length === 0 && <p className="note">파일은 위 "파일 선택"에서 고르시면 접수와 함께 올라가고, 접수 후 주문 조회 화면에서 추가로 올릴 수도 있습니다.</p>}
       </form>
     </section>
   );

@@ -1,14 +1,10 @@
-// v0.6: Supabase(상품·가격 저장)를 쓰기 때문에 정적 내보내기(output: 'export')를 뺐습니다.
-// 사이트는 '서버가 있는 방식'(Netlify 등)으로 공개합니다. 로컬에서는 npm run dev 그대로 쓰면 됩니다.
-const allowIndexing = process.env.ALLOW_INDEXING === 'true';
-
+// Cloudflare Pages 이전(v0.9.17): 사이트를 정적 파일(out/)로 내보내고, 서버가 필요한 부분은 functions/api (Pages Functions)가 맡습니다.
+//  - 상품 목록: 화면이 열릴 때 Supabase 에서 읽음(components/CatalogProvider.js)
+//  - /p/<상품>/, /pay/<토큰>/...: 틀 화면 하나를 public/_redirects 가 연결(주소를 화면에서 읽음)
+//  - 검색 노출 차단 헤더(X-Robots-Tag): scripts/pages-postbuild.mjs 가 out/_headers 로 만듦(ALLOW_INDEXING=true 면 만들지 않음)
 const nextConfig = {
+  output: 'export',
   trailingSlash: true,
   images: { unoptimized: true },
-  // 정식 공개 전까지 검색 결과에 나오지 않게 하는 응답 헤더. 공개할 때 ALLOW_INDEXING=true 를 넣고 다시 배포하세요.
-  async headers() {
-    if (allowIndexing) return [];
-    return [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }];
-  },
 };
 export default nextConfig;
