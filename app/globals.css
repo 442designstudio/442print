@@ -192,6 +192,10 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:11px 8px;
   header.top,nav.bottom,footer.foot,.no-print,.scrim,.nav,.ipop{display:none !important}
   html,body{background:#fff !important;color:#000 !important;font-size:12px}
   main,.page{padding:0 !important;max-width:none !important}
+  /* v0.9.17 — 인쇄 폭 고정: 사이트 바깥 틀이 인쇄 폭을 넓히지 못하게 하고, 표·글이 종이 오른쪽 끝에 닿아 잘리지 않게 오른쪽에 여유(1.5mm)를 둠 */
+  html,body{width:auto !important;min-width:0 !important;overflow:visible !important}
+  .wo{width:auto !important;max-width:none !important;margin:0 !important;padding:0 1.5mm 0 0 !important;overflow:visible}
+  .wo-table{max-width:100%}.wo-table th,.wo-table td,.wo-box{overflow-wrap:anywhere}
   .wo-table th{background:#eee !important;color:#000}.wo-table th,.wo-table td,.wo-box{border-color:#444 !important;color:#000}
   .wo-note,.wo-foot{color:#333 !important}.wo-h{break-after:avoid}.wo-table tr{break-inside:avoid}
 }
