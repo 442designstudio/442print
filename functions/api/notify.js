@@ -1,12 +1,8 @@
-import { NextResponse } from 'next/server';
-import { getServiceClient } from '@/lib/supabaseServer';
+import { getServiceClient } from '../../lib/supabaseServer.js';
 import {
   siteOrigin, dispatch, testEvent, sweepRequests, sweepAdminRequests, retryPending, notifyStatus, kakaoConnectUrl,
-} from '@/lib/notify';
-
-export const dynamic = 'force-dynamic';
-const H = { 'Cache-Control': 'no-store' };
-const reply = (status, body) => NextResponse.json(body, { status, headers: H });
+} from '../../lib/notify.js';
+import { json as reply, notAllowed, useEnv } from '../_lib/http.js';
 
 // 로그인한 사용자 확인(Authorization: Bearer 로그인토큰)
 async function userOf(req, sb) {
@@ -24,7 +20,9 @@ async function isAdmin(sb, uid) {
 //  requests        : 누구나(손님 접수 직후). 새로 알릴 요청이 실제로 있을 때만 보내고, 같은 요청은 한 번만 알립니다.
 //  admin_requests  : 로그인한 사용자(관리자 등록 신청 직후). 위와 같은 방식.
 //  sweep/test/retry/status/kakao_connect : 관리자만.
-export async function POST(req) {
+export async function onRequestPost(context) {
+  useEnv(context);
+  const req = context.request;
   let body = {};
   try { body = await req.json(); } catch { /* 빈 요청은 아래에서 걸러짐 */ }
   const type = body?.type;
@@ -71,3 +69,4 @@ export async function POST(req) {
     return reply(500, { ok: false, message: '알림 처리 중 문제가 생겼습니다.' });
   }
 }
+export const onRequest = () => notAllowed('POST');

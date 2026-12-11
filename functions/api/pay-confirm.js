@@ -1,14 +1,14 @@
-import { NextResponse } from 'next/server';
-import { getServiceClient, UUID_RE } from '@/lib/supabaseServer';
-import { dispatchQuiet, paymentPaidEvent, paymentFailedEvent, siteOrigin } from '@/lib/notify';
-
-export const dynamic = 'force-dynamic';
-const H = { 'Cache-Control': 'no-store' };
-const reply = (status, body) => NextResponse.json(body, { status, headers: H });
+import { getServiceClient, UUID_RE } from '../../lib/supabaseServer.js';
+import { dispatchQuiet, paymentPaidEvent, paymentFailedEvent, siteOrigin } from '../../lib/notify.js';
+import { env } from '../../lib/runtimeEnv.js';
+import { tossApi } from '../../lib/endpoints.js';
+import { json as reply, notAllowed, useEnv } from '../_lib/http.js';
 const fail = (status, message) => reply(status, { ok: false, message });
 
 // 토스페이먼츠 결제 승인. 금액은 항상 DB 에 저장된 값과 비교하고, 승인 결과도 DB 에 기록합니다.
-export async function POST(req) {
+export async function onRequestPost(context) {
+  useEnv(context);
+  const req = context.request;
   let body;
   try { body = await req.json(); } catch { return fail(400, '잘못된 요청입니다.'); }
   const token = body?.token;
@@ -21,7 +21,7 @@ export async function POST(req) {
   }
 
   const origin = siteOrigin(req);
-  const secret = process.env.TOSS_SECRET_KEY;
+  const secret = env().TOSS_SECRET_KEY;
   const sb = getServiceClient();
   if (!secret || !sb) return fail(503, '결제 서버 설정이 아직 되어 있지 않습니다. 관리자에게 문의해 주세요.');
 
@@ -39,15 +39,14 @@ export async function POST(req) {
 
   let res; let result = {};
   try {
-    res = await fetch('https://api.tosspayments.com/v1/payments/confirm', {
+    res = await fetch(`${tossApi()}/v1/payments/confirm`, {
       method: 'POST',
       headers: {
-        Authorization: 'Basic ' + Buffer.from(secret + ':').toString('base64'),
+        Authorization: 'Basic ' + btoa(secret + ':'),
         'Content-Type': 'application/json',
         'Idempotency-Key': `${orderId}:${paymentKey}`.slice(0, 300),
       },
       body: JSON.stringify({ paymentKey, orderId, amount: Number(row.amount) }),
-      cache: 'no-store',
     });
     result = await res.json().catch(() => ({}));
   } catch (e) {
@@ -86,3 +85,4 @@ export async function POST(req) {
   await dispatchQuiet(sb, paymentPaidEvent(upd), origin);
   return reply(200, { ok: true, payment: summary(upd) });
 }
+export const onRequest = () => notAllowed('POST');

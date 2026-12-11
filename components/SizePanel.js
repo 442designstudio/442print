@@ -7,7 +7,7 @@ export default function SizePanel({ spec, sel, rs, over, setOver }) {
   const [open, setOpen] = useState(false);
   const { fields, raw, dims, custom, text, defaultLabel, preset } = rs;
   const set = (k, v) => setOver({ ...over, [k]: v });
-  const figs = spec.figures(dims, sel);
+  const figs = spec.figures(dims, rs.sel);
   return (
     <fieldset className="szp">
       <legend>{spec.title}</legend>

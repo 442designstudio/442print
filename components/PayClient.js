@@ -1,6 +1,5 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { won } from '@/lib/products';
 import { SITE } from '@/lib/site';
 import { REFUND_SUMMARY } from '@/lib/legal';
@@ -103,7 +102,7 @@ export default function PayClient({ mode, token }) {
       <div>
         <h1>{mode === 'success' ? '결제 확인 실패' : mode === 'fail' ? '결제가 완료되지 않았습니다' : '결제 링크 오류'}</h1>
         <div className="box err">{state.message}{state.code ? ` (${state.code})` : ''}</div>
-        {!state.noRetry && mode !== 'pay' && <div className="cta" style={{ marginTop: 0 }}><Link className="btn acc" href={`/pay/${token}/`}>결제 화면으로 돌아가기</Link></div>}
+        {!state.noRetry && mode !== 'pay' && <div className="cta" style={{ marginTop: 0 }}><a className="btn acc" href={`/pay/${token}/`}>결제 화면으로 돌아가기</a></div>}
         <p className="note">문제가 계속되면 업체로 연락해 주세요. {SITE.phone}</p>
       </div>
     );

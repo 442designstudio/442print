@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { calcPrice, won } from '@/lib/products';
+import { calcPrice, won, products as DEFAULT_PRODUCTS } from '@/lib/products';
+import { getSizeSpec, adminFields, codeDefaults } from '@/lib/sizeSpec';
 import { normalizeProduct } from '@/lib/catalog';
 
 const uid = (p) => p + Math.random().toString(36).slice(2, 7);
@@ -18,7 +19,10 @@ function toDraft(r) {
     isNew: false, slug: r.slug, name: r.name, unit: r.unit, tagline: r.tagline || '',
     base: String(Number(r.base)), setup: String(r.setup), sort_order: String(r.sort_order), is_active: r.is_active,
     qtys: (r.qtys || []).map((q) => ({ v: String(q.v), rate: String(q.rate) })),
-    groups: (r.groups || []).map((g) => ({ key: g.key, label: g.label, choices: (g.choices || []).map((c) => ({ v: c.v, label: c.label, add: String(c.add) })) })),
+    groups: (r.groups || []).map((g) => ({
+      key: g.key, label: g.label, size: (g.choices || []).some((c) => c.dims),
+      choices: (g.choices || []).map((c) => ({ v: c.v, label: c.label, add: String(c.add), dims: c.dims ? Object.fromEntries(Object.entries(c.dims).map(([k, x]) => [k, String(x)])) : undefined })),
+    })),
   };
 }
 const blankDraft = (nextOrder) => ({
@@ -52,6 +56,8 @@ function validate(d, existingSlugs, relaxSlug = false) {
   if (qtys.length === 0) return { error: '수량을 하나 이상 넣어 주세요.' };
   qtys.sort((a, b) => a.v - b.v);
 
+  const spec = getSizeSpec(d.slug);
+  if (spec && d.groups.filter((g) => g.size).length > 1) return { error: '크기 묶음은 상품마다 하나만 지정할 수 있습니다.' };
   const keys = new Set();
   const groups = [];
   for (const g of d.groups) {
@@ -69,7 +75,17 @@ function validate(d, existingSlugs, relaxSlug = false) {
       let v = c.v || uid('c');
       while (vs.has(v)) v = uid('c');
       vs.add(v);
-      choices.push({ v, label: c.label.trim(), add });
+      const out = { v, label: c.label.trim(), add };
+      if (g.size && spec) {
+        const dims = {};
+        for (const fd of adminFields(spec)) {
+          const n = num(c.dims?.[fd.k]);
+          if (!Number.isFinite(n) || n < fd.min || n > fd.max) return { error: `"${c.label}" 의 ${fd.label}은(는) ${fd.min}~${fd.max} mm 사이 숫자여야 합니다.` };
+          dims[fd.k] = Math.round(n * 10) / 10;
+        }
+        out.dims = dims;
+      }
+      choices.push(out);
     }
     groups.push({ key, label: g.label.trim(), choices });
   }
@@ -155,7 +171,7 @@ export default function ProductsAdmin({ sb }) {
     const rows = await load();
     const saved = rows.find((r) => r.slug === v.row.slug);
     if (saved) choose(toDraft(saved));
-    setMsg({ type: 'ok', text: '저장했습니다. 손님 화면에는 최대 30초 안에 반영됩니다.' });
+    setMsg({ type: 'ok', text: '저장했습니다. 손님이 화면을 새로 열면 바로 반영됩니다(열려 있던 화면은 새로고침).' });
   }
 
   async function remove() {
@@ -170,17 +186,49 @@ export default function ProductsAdmin({ sb }) {
     setMsg({ type: 'ok', text: '삭제했습니다.' });
   }
 
+  // 코드에 들어 있는 기본 상품(명함·전단·스티커·책자·패키지) 중 DB 에 아직 없는 것을 DB 로 옮깁니다(같은 값, 크기 묶음에는 mm 기본값 포함).
+  const missing = DEFAULT_PRODUCTS.filter((p) => !slugs.includes(p.slug));
+  async function seedDefaults() {
+    if (!window.confirm(`기본 상품 ${missing.length}개(${missing.map((p) => p.name).join(', ')})를 상품 목록에 추가할까요?\n지금 손님 화면에 보이는 값과 같은 내용이며, 추가 후에는 여기서 가격·옵션·크기를 고칠 수 있습니다.`)) return;
+    setBusy(true); setMsg(null);
+    const rows = missing.map((p, i) => {
+      const spec = getSizeSpec(p.slug);
+      const groups = p.groups.map((g) => (spec && g.key === 'size' ? { ...g, choices: g.choices.map((c) => ({ ...c, dims: Object.fromEntries(Object.entries(codeDefaults(spec, c.v)).map(([k, x]) => [k, Number(x)])) })) } : g));
+      return { slug: p.slug, name: p.name, unit: p.unit, tagline: p.tagline || '', base: p.base, setup: p.setup, qtys: p.qtys, groups, sort_order: (slugs.length + i + 1) * 10, is_active: true };
+    });
+    const { error } = await sb.from('products').insert(rows);
+    setBusy(false);
+    if (error) { setMsg({ type: 'err', text: '기본 상품을 추가하지 못했습니다: ' + error.message }); return; }
+    await load();
+    setMsg({ type: 'ok', text: `기본 상품 ${rows.length}개를 추가했습니다. 목록에서 눌러 수정하세요.` });
+  }
+
   // 수량·옵션 편집 도우미
   const upQ = (i, k, val) => setDraft({ ...draft, qtys: draft.qtys.map((q, j) => (j === i ? { ...q, [k]: val } : q)) });
   const upG = (gi, k, val) => setDraft({ ...draft, groups: draft.groups.map((g, j) => (j === gi ? { ...g, [k]: val } : g)) });
   const upC = (gi, ci, k, val) => setDraft({ ...draft, groups: draft.groups.map((g, j) => (j === gi ? { ...g, choices: g.choices.map((c, m) => (m === ci ? { ...c, [k]: val } : c)) } : g)) });
+
+  const upD = (gi, ci, k, val) => setDraft({ ...draft, groups: draft.groups.map((g, j) => (j === gi ? { ...g, choices: g.choices.map((c, m) => (m === ci ? { ...c, dims: { ...(c.dims || {}), [k]: val } } : c)) } : g)) });
+  // 크기 묶음 켜고 끄기: 켜면 코드 기본값(같은 선택지 코드가 있을 때)을 채우고, 다른 묶음은 크기에서 빼고, 끄면 mm 값을 지웁니다.
+  const toggleSize = (gi, on) => {
+    const spec = getSizeSpec(draft.slug);
+    if (!spec) return;
+    setDraft({
+      ...draft,
+      groups: draft.groups.map((g, j) => {
+        if (j !== gi) return on ? { ...g, size: false, choices: g.choices.map((c) => ({ ...c, dims: undefined })) } : g;
+        if (!on) return { ...g, size: false, choices: g.choices.map((c) => ({ ...c, dims: undefined })) };
+        return { ...g, size: true, choices: g.choices.map((c) => ({ ...c, dims: c.dims || Object.fromEntries(Object.entries(codeDefaults(spec, c.v)).map(([k, x]) => [k, x === undefined ? '' : String(x)])) })) };
+      }),
+    });
+  };
 
   if (list === null) return <p className="note">불러오는 중입니다…</p>;
 
   return (
     <div>
       <h1>상품·가격 관리</h1>
-      <p className="sub">저장하면 손님 화면의 상품·옵션·가격이 바뀝니다(최대 30초 안에 반영).</p>
+      <p className="sub">저장하면 손님 화면의 상품·옵션·가격·크기 기본값이 바뀝니다(손님이 화면을 새로 열면 반영).</p>
 
       <div className="adm-list">
         {list.map((r) => (
@@ -191,6 +239,7 @@ export default function ProductsAdmin({ sb }) {
         ))}
         {draft?.isNew && <div className="adm-item on"><span><b>{draft.name || '새 상품'}</b> <small>(저장 전)</small></span></div>}
         <button type="button" className="btn" onClick={addNew}>+ 새 상품 추가</button>
+        {missing.length > 0 && <button type="button" className="btn" disabled={busy} onClick={seedDefaults}>기본 상품 {missing.length}개 불러오기</button>}
       </div>
 
       {msg && <div className={msg.type === 'ok' ? 'adm-ok' : 'box err'} role="status">{msg.text}</div>}
@@ -227,7 +276,7 @@ export default function ProductsAdmin({ sb }) {
 
           <h2>옵션 묶음 (용지·크기 등)</h2>
           <p className="note">각 묶음의 첫 번째 선택지가 처음 화면에서 자동 선택됩니다. 추가금은 단가에 더해지고, 빼려면 -100 처럼 씁니다.</p>
-          {draft.groups.map((g, gi) => (
+          {draft.groups.map((g, gi) => { const spec = getSizeSpec(draft.slug); const sf = spec ? adminFields(spec) : []; return (
             <div key={g.key + gi} className="adm-group">
               <div className="adm-row">
                 <div className="f"><label>묶음 이름</label><input value={g.label} onChange={(e) => upG(gi, 'label', e.target.value)} placeholder="예: 용지" /></div>
@@ -237,8 +286,14 @@ export default function ProductsAdmin({ sb }) {
                   <button type="button" className="adm-mini del" onClick={() => { if (window.confirm(`"${g.label || '이'}" 옵션 묶음을 삭제할까요?`)) setDraft({ ...draft, groups: draft.groups.filter((_, j) => j !== gi) }); }}>묶음 삭제</button>
                 </div>
               </div>
+              {spec && (
+                <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 13, margin: '4px 0 8px' }}>
+                  <input type="checkbox" style={{ width: 18, height: 18 }} checked={!!g.size} onChange={(e) => toggleSize(gi, e.target.checked)} /> 이 묶음을 "크기"로 사용 (선택지마다 mm 기본값 입력)
+                </label>
+              )}
               {g.choices.map((c, ci) => (
-                <div key={c.v + ci} className="adm-row">
+                <div key={c.v + ci}>
+                <div className="adm-row">
                   <div className="f"><label>선택지 이름</label><input value={c.label} onChange={(e) => upC(gi, ci, 'label', e.target.value)} /></div>
                   <div className="f"><label>추가금(원)</label><input inputMode="decimal" value={c.add} onChange={(e) => upC(gi, ci, 'add', e.target.value)} /></div>
                   <div className="adm-tools">
@@ -247,10 +302,18 @@ export default function ProductsAdmin({ sb }) {
                     <button type="button" className="adm-mini del" onClick={() => upG(gi, 'choices', g.choices.filter((_, m) => m !== ci))}>삭제</button>
                   </div>
                 </div>
+                {g.size && spec && (
+                  <div className="adm-row" style={{ paddingLeft: 14 }}>
+                    {sf.map((fd) => (
+                      <div className="f" key={fd.k}><label>{fd.label} (mm)</label><input inputMode="decimal" value={c.dims?.[fd.k] ?? ''} placeholder={`${fd.min}~${fd.max}`} onChange={(e) => upD(gi, ci, fd.k, e.target.value)} /></div>
+                    ))}
+                  </div>
+                )}
+                </div>
               ))}
-              <button type="button" className="adm-mini" onClick={() => upG(gi, 'choices', [...g.choices, { v: uid('c'), label: '', add: '0' }])}>+ 선택지 추가</button>
+              <button type="button" className="adm-mini" onClick={() => upG(gi, 'choices', [...g.choices, { v: uid('c'), label: '', add: '0', dims: g.size && spec ? Object.fromEntries(sf.map((fd) => [fd.k, ''])) : undefined }])}>+ 선택지 추가</button>
             </div>
-          ))}
+          ); })}
           <button type="button" className="btn" onClick={() => setDraft({ ...draft, groups: [...draft.groups, { key: uid('g'), label: '', choices: [{ v: uid('c'), label: '', add: '0' }] }] })}>+ 옵션 묶음 추가</button>
 
           <h2>미리보기</h2>
