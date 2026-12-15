@@ -1,3 +1,9 @@
+## v0.9.18 — 사용 설명서 Cloudflare 기준 수정 · Netlify 잔재 파일 정리
+- **docs/USER_GUIDE.md**: 운영 배포를 Cloudflare Pages + GitHub `main` 자동 배포 기준으로 다시 씀(11번 전체: 구조 표, `git add/commit/push origin main`, 환경 변수는 Cloudflare 화면에서 바꾸고 Retry deployment, 롤백, 새 폴더는 `git clone`). 로컬 주소 3000→8788(`npm run dev` 실제 주소), 알림·주문 조회에 대한 옛 문구 정정, 8-3 의 SQL 실행 시점 정정.
+- **README.md, .env.example, docs/CLOUDFLARE_PAGES_MIGRATION.md**: Netlify 안내를 Cloudflare 기준으로 정정(전환 완료 표시).
+- **파일 정리(삭제)**: `.netlify/`(151개, Netlify 빌드 결과·연결 정보), `netlify.toml`, `docs/DEPLOY_NETLIFY.md`. `.gitignore` 에 `.netlify` 추가. 코드·DB 변경 없음. 삭제는 `git rm` 으로 적용.
+- 검증: 삭제 뒤 `npm run build` 성공(빌드가 삭제한 파일에 의존하지 않음), 남은 문서에서 Netlify 를 현재 방식처럼 안내하는 문장 없음(옛 사이트·롤백 언급만).
+
 ## v0.9.17 — Cloudflare 운영 전환 기록 · 작업지시서 인쇄 폭 안전장치
 - **운영 전환**: `print.442ds.com` 이 Cloudflare Pages(`442print`)로 연결됨(Active·SSL). 카페24 `print` CNAME → `442print.pages.dev`. `cloudflare-pages` 를 `main` 으로 합치고(PR #1) Production branch 를 `main` 으로 바꿔 `main` 하나로 자동 배포. 운영 시험(접수·파일 올리기·내려받기·조회) 사용자 확인 통과.
 - **작업지시서 인쇄**(`app/globals.css`, 인쇄 규칙만): `html/body` 폭 고정, `.wo` 의 최대 폭 해제와 오른쪽 1.5mm 여유, 표·상자 글자 줄바꿈 허용. 화면 모양은 그대로. 잘림 원인은 AI 환경에서 재현되지 않아 안전장치로 적용 — 실제 운영에서 100% 배율 확인 필요.

@@ -1,7 +1,8 @@
 # Cloudflare Pages 배포 안내 (v0.9.13)
 
 이 코드는 **Cloudflare Pages(무료)** 용입니다. 사이트는 정적 파일(`out/`)로 만들어지고, 서버가 필요한 부분 4가지는 `functions/api/` (Pages Functions)가 맡습니다.
-**주의: 이 코드를 Netlify 에 다시 배포하지 마세요.** Netlify 에는 서버 함수 설정이 없어서 결제·알림이 동작하지 않습니다. 운영(print.442ds.com)은 새 사이트 검증이 끝나고 사용자가 승인할 때까지 기존 Netlify 를 그대로 둡니다.
+**전환 완료(2026-12-11)**: print.442ds.com 은 이제 Cloudflare Pages(`442print`)에서 서비스됩니다(Active·SSL, 브랜치 `main` 자동 배포). 아래 내용은 전환 때의 순서 기록이며, 평소 올리는 방법은 docs/USER_GUIDE.md 의 11번을 보세요.
+**주의: 이 코드를 Netlify 에 다시 배포하지 마세요.** Netlify 에는 서버 함수 설정이 없어서 결제·알림이 동작하지 않습니다. 옛 Netlify 사이트는 롤백 대비로만 남겨 두고, 종료는 안정화 후 사용자 승인으로 합니다.
 
 ## 배포 전 필수: DB 마이그레이션 (v0.9.15)
 `supabase/migrations/20261210000000_order_files.sql` 이 운영 DB 에 적용되어 있어야 합니다(주문번호 칸·파일 표·저장 공간). 적용 전에 이 코드를 올리면 견적 요청 접수가 실패합니다. 새 환경 변수는 없습니다(기존 `SUPABASE_SERVICE_ROLE_KEY` 사용). 서버 함수는 `/api/order`, `/api/order-admin`(v0.9.15), `/api/order-submit`(v0.9.16)이 추가되어 총 7개입니다. **운영 DB 에는 2026-12-10 에 적용 완료.**

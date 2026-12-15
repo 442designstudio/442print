@@ -1,4 +1,7 @@
 node_modules
+
+# 옛 Netlify 연결·빌드 폴더(더 이상 쓰지 않음)
+.netlify
 .next
 .env*.local
 out
