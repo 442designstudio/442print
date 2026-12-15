@@ -7,6 +7,7 @@ import { quoteTotals, rowAmount, rowsFromProduct } from '@/lib/quote';
 import { depositOf } from '@/lib/requests';
 import { RequestSummary } from '@/components/admin/RequestsAdmin';
 import DepositPanel from '@/components/admin/DepositPanel';
+import NumInput from '@/components/NumInput';
 
 const blankRow = () => ({ name: '', spec: '', qty: 1, price: 0 });
 const defaultMeta = () => ({
@@ -225,7 +226,7 @@ export default function QuoteAdmin({ sb }) {
           <div className="f"><label>우리 상호</label><input value={m.me} onChange={set('me')} /></div>
           <div className="f"><label>사업자등록번호</label><input value={m.reg} onChange={set('reg')} /></div>
           <div className="f"><label>연락처</label><input value={m.tel} onChange={set('tel')} /></div>
-          <div className="f"><label>배송비(공급가, 원)</label><input type="number" value={m.ship} onChange={set('ship')} /></div>
+          <div className="f"><label>배송비(공급가, 원)</label><NumInput decimal value={m.ship} onChange={set('ship')} /></div>
           <div className="f"><label>계약금 비율(%, 0이면 견적서에 표시 안 함)</label><input type="number" min="0" max="100" value={m.deposit} onChange={set('deposit')} /></div>
         </div>
 
@@ -236,8 +237,8 @@ export default function QuoteAdmin({ sb }) {
             <div className="row2">
               <div className="f"><label>품명</label><input value={r.name} onChange={(e) => up(i, 'name', e.target.value)} /></div>
               <div className="f"><label>규격·사양</label><input value={r.spec} onChange={(e) => up(i, 'spec', e.target.value)} /></div>
-              <div className="f"><label>수량</label><input type="number" value={r.qty} onChange={(e) => up(i, 'qty', e.target.value)} /></div>
-              <div className="f"><label>단가(원)</label><input type="number" step="any" value={r.price} onChange={(e) => up(i, 'price', e.target.value)} /></div>
+              <div className="f"><label>수량</label><NumInput value={r.qty} onChange={(e) => up(i, 'qty', e.target.value)} /></div>
+              <div className="f"><label>단가(원)</label><NumInput decimal negative value={r.price} onChange={(e) => up(i, 'price', e.target.value)} /></div>
             </div>
             <p className="note" style={{ margin: '0 0 8px' }}>공급가액 {won(rowAmount(r))}{r.auto ? ' · 사이트 가격으로 자동 계산됨 (수량·단가를 고치면 직접 계산으로 바뀝니다)' : ''}</p>
             <button className="btn" type="button" onClick={() => setRows(rows.filter((_, j) => j !== i))}>이 줄 삭제</button>

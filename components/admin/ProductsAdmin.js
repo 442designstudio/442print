@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { calcPrice, won, products as DEFAULT_PRODUCTS } from '@/lib/products';
 import { getSizeSpec, adminFields, codeDefaults } from '@/lib/sizeSpec';
 import { normalizeProduct } from '@/lib/catalog';
+import NumInput from '@/components/NumInput';
 
 const uid = (p) => p + Math.random().toString(36).slice(2, 7);
 const num = (s) => Number(String(s ?? '').replace(/,/g, '').trim());
@@ -254,8 +255,8 @@ export default function ProductsAdmin({ sb }) {
           </div>
           <div className="f"><label htmlFor="p-tag">한 줄 설명</label><input id="p-tag" value={draft.tagline} onChange={set('tagline')} /></div>
           <div className="adm-row">
-            <div className="f"><label htmlFor="p-base">기본 단가(원)</label><input id="p-base" inputMode="decimal" value={draft.base} onChange={set('base')} /></div>
-            <div className="f"><label htmlFor="p-setup">초기비용(원)</label><input id="p-setup" inputMode="numeric" value={draft.setup} onChange={set('setup')} /></div>
+            <div className="f"><label htmlFor="p-base">기본 단가(원)</label><NumInput id="p-base" decimal value={draft.base} onChange={set('base')} /></div>
+            <div className="f"><label htmlFor="p-setup">초기비용(원)</label><NumInput id="p-setup" value={draft.setup} onChange={set('setup')} /></div>
             <div className="f"><label htmlFor="p-order">표시 순서</label><input id="p-order" inputMode="numeric" value={draft.sort_order} onChange={set('sort_order')} /></div>
           </div>
           <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}>
@@ -267,7 +268,7 @@ export default function ProductsAdmin({ sb }) {
           <p className="note">단가율은 1 이 기준입니다. 0.8 이면 20% 저렴, 1.5 이면 50% 비쌉니다.</p>
           {draft.qtys.map((q, i) => (
             <div key={i} className="adm-row">
-              <div className="f"><label>수량</label><input inputMode="numeric" value={q.v} onChange={(e) => upQ(i, 'v', e.target.value)} /></div>
+              <div className="f"><label>수량</label><NumInput value={q.v} onChange={(e) => upQ(i, 'v', e.target.value)} /></div>
               <div className="f"><label>단가율</label><input inputMode="decimal" value={q.rate} onChange={(e) => upQ(i, 'rate', e.target.value)} /></div>
               <div className="adm-tools"><button type="button" className="adm-mini del" onClick={() => setDraft({ ...draft, qtys: draft.qtys.filter((_, j) => j !== i) })}>삭제</button></div>
             </div>
@@ -295,7 +296,7 @@ export default function ProductsAdmin({ sb }) {
                 <div key={c.v + ci}>
                 <div className="adm-row">
                   <div className="f"><label>선택지 이름</label><input value={c.label} onChange={(e) => upC(gi, ci, 'label', e.target.value)} /></div>
-                  <div className="f"><label>추가금(원)</label><input inputMode="decimal" value={c.add} onChange={(e) => upC(gi, ci, 'add', e.target.value)} /></div>
+                  <div className="f"><label>추가금(원)</label><NumInput decimal negative value={c.add} onChange={(e) => upC(gi, ci, 'add', e.target.value)} /></div>
                   <div className="adm-tools">
                     <button type="button" className="adm-mini" disabled={ci === 0} onClick={() => upG(gi, 'choices', move(g.choices, ci, -1))}>▲</button>
                     <button type="button" className="adm-mini" disabled={ci === g.choices.length - 1} onClick={() => upG(gi, 'choices', move(g.choices, ci, 1))}>▼</button>

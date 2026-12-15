@@ -4,6 +4,7 @@ import { submitWithFiles, DEPOSIT_RATE, PRIVACY_TEXT } from '@/lib/requests';
 import FilePicker from '@/components/FilePicker';
 import OrderDone from '@/components/OrderDone';
 import TurnstileBox, { TURNSTILE_SITE_KEY } from '@/components/TurnstileBox';
+import NumInput from '@/components/NumInput';
 
 const items = ['명함', '전단', '스티커', '책자', '패키지', '기타(직접 입력)'];
 
@@ -47,7 +48,7 @@ export default function CustomForm() {
       <div className="f"><label>품목</label><select value={v.item} onChange={set('item')}>{items.map((i) => <option key={i}>{i}</option>)}</select></div>
       <div className="row2">
         <div className="f"><label>규격(크기)</label><input maxLength={100} value={v.size} onChange={set('size')} placeholder="예: 90×50mm" /></div>
-        <div className="f"><label>수량</label><input maxLength={40} value={v.qty} onChange={set('qty')} placeholder="예: 500" /></div>
+        <div className="f"><label>수량</label><NumInput loose maxLength={40} value={v.qty} onChange={set('qty')} placeholder="예: 5,000" /></div>
       </div>
       <div className="f"><label>용지·후가공 희망</label><input maxLength={200} value={v.spec} onChange={set('spec')} placeholder="예: 수입지, 금박" /></div>
       <div className="f"><label>희망 납기</label><input maxLength={100} value={v.due} onChange={set('due')} placeholder="예: 다음 주 금요일까지" /></div>
